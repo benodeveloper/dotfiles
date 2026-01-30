@@ -91,3 +91,5 @@ opt.tabline = ''     -- Use default tabline (empty string uses built-in)
 -- disable netrw
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
+-- Hide the command line when not in use
+opt.cmdheight = 0
