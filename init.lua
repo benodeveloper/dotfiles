@@ -1,5 +1,3 @@
-
-vim.loader.enable()
-require("globals")
-require("options")
-
+require("config.opt")
+require("config.lazy")
+require("config.keymaps")
