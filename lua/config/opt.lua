@@ -51,6 +51,8 @@ opt.ttimeoutlen = 0                            -- Key code timeout
 opt.autoread = true                            -- Auto reload files changed outside vim
 opt.autowrite = false                          -- Don't auto save
 
+vim.opt.fillchars:append({ eob = " " })        -- Replace the default ~ with a blank space
+
 -- Behavior settings
 opt.hidden = true                              -- Allow hidden buffers // AWARE
 opt.errorbells = false                         -- No error bells
