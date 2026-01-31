@@ -5,6 +5,10 @@ abbr -a o xdg-open # make this not working on wsl
 abbr -a g git
 abbr -a gs 'git status'
 abbr -a gc 'git checkout'
+abbr -a gcm 'git commit -m '
+abbr -a gp 'git push'
+
+
 abbr -a ga 'git add .'
 abbr -a gap 'git add -p'
 abbr -a vimdiff 'nvim -d'
