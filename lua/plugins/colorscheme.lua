@@ -1,76 +1,67 @@
 return {
+  -- main color scheme
   {
-    "vague-theme/vague.nvim",
-    lazy = false, -- make sure we load this during startup if it is your main colorscheme
-    priority = 1000, -- make sure to load this before all the other plugins
+    "wincent/base16-nvim",
+    lazy = false, -- load at start
+    priority = 1000, -- load first
     config = function()
-      vim.cmd("colorscheme vague")
+      vim.cmd([[colorscheme gruvbox-dark-hard]])
+      vim.o.background = 'dark'
+      vim.cmd([[hi Normal ctermbg=NONE]])
+      -- Less visible window separator
+      vim.api.nvim_set_hl(0, "WinSeparator", { fg = 1250067 })
+      -- Make comments more prominent -- they are important.
+      local bools = vim.api.nvim_get_hl(0, { name = 'Boolean' })
+      vim.api.nvim_set_hl(0, 'Comment', bools)
+      -- Make it clearly visible which argument we're at.
+      local marked = vim.api.nvim_get_hl(0, { name = 'PMenu' })
+      vim.api.nvim_set_hl(0, 'LspSignatureActiveParameter', { fg = marked.fg, bg = marked.bg, ctermfg = marked.ctermfg, ctermbg = marked.ctermbg, bold = true })
+      -- XXX
+      -- Would be nice to customize the highlighting of warnings and the like to make
+      -- them less glaring. But alas
+      -- https://github.com/nvim-lua/lsp_extensions.nvim/issues/21
+      -- call Base16hi("CocHintSign", g:base16_gui03, "", g:base16_cterm03, "", "", "")
     end
   },
+  -- nice bar at the bottom
   {
-    "nvim-lualine/lualine.nvim",
-    lazy = false,
-    dependencies = { "nvim-tree/nvim-web-devicons", event = "VeryLazy" },
-    opts = {
-      options = {
-        icons_enabled = true,
-        theme = {
-          normal = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
+    'itchyny/lightline.vim',
+    lazy = false, -- also load at start since it's UI
+    config = function()
+      -- no need to also show mode in cmd line when we have bar
+      vim.o.showmode = false
+      vim.g.lightline = {
+        active = {
+          left = {
+            { 'mode', 'paste' },
+            { 'readonly', 'filename', 'modified' }
           },
-          insert = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
-          },
-          visual = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
-          },
-          replace = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
-          },
-          command = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
-          },
-          inactive = {
-            a = { bg = "NONE" },
-            b = { bg = "NONE" },
-            c = { bg = "NONE" },
-            z = { bg = "NONE" },
+          right = {
+            { 'lineinfo' },
+            { 'percent' },
+            { 'fileencoding', 'filetype' }
           },
         },
-        component_separators = { left = "", right = "" },
-        section_separators = { left = "", right = "" },
-        always_divide_middle = true,
-        globalstatus = true,
-        refresh = {
-          statusline = 5000,
-          tabline = 5000,
-          winbar = 5000,
+        component_function = {
+          filename = 'LightlineFilename'
         },
-      },
-      sections = {
-        lualine_a = { { "filename", path = 1 }, "diff" },
-        lualine_b = {},
-        lualine_c = {},
-        lualine_x = { "branch" },
-        lualine_y = { "diagnostics" },
-        lualine_z = { },
-      },
-      inactive_sections = {},
-    },
+      }
+      function LightlineFilenameInLua(opts)
+        if vim.fn.expand('%:t') == '' then
+          return '[No Name]'
+        else
+          return vim.fn.getreg('%')
+        end
+      end
+      -- https://github.com/itchyny/lightline.vim/issues/657
+      vim.api.nvim_exec(
+        [[
+        function! g:LightlineFilename()
+        return v:lua.LightlineFilenameInLua()
+        endfunction
+        ]],
+        true
+      )
+    end
   },
 }
