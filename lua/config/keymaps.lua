@@ -61,3 +61,6 @@ vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help ta
 
 -- Tap Tab twice to create a new empty scratch buffer
 vim.keymap.set("n", "<leader><Tab><Tab>", "<cmd>enew<cr>", { desc = "New empty draft" })
+
+-- Tap z twice to center the cursor on the screen
+vim.keymap.set("n", "zz", "zz", { desc = "Center screen" })
