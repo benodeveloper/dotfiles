@@ -5,7 +5,7 @@ return {
     lazy = false, -- load at start
     priority = 1000, -- load first
     config = function()
-      vim.cmd([[colorscheme gruvbox-dark-hard]])
+      vim.cmd([[colorscheme atelier-dune]])
       vim.o.background = 'dark'
       vim.cmd([[hi Normal ctermbg=NONE]])
       -- Less visible window separator
@@ -16,52 +16,28 @@ return {
       -- Make it clearly visible which argument we're at.
       local marked = vim.api.nvim_get_hl(0, { name = 'PMenu' })
       vim.api.nvim_set_hl(0, 'LspSignatureActiveParameter', { fg = marked.fg, bg = marked.bg, ctermfg = marked.ctermfg, ctermbg = marked.ctermbg, bold = true })
-      -- XXX
-      -- Would be nice to customize the highlighting of warnings and the like to make
-      -- them less glaring. But alas
-      -- https://github.com/nvim-lua/lsp_extensions.nvim/issues/21
-      -- call Base16hi("CocHintSign", g:base16_gui03, "", g:base16_cterm03, "", "", "")
     end
   },
-  -- nice bar at the bottom
   {
-    'itchyny/lightline.vim',
-    lazy = false, -- also load at start since it's UI
+    "nvim-lualine/lualine.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
-      -- no need to also show mode in cmd line when we have bar
-      vim.o.showmode = false
-      vim.g.lightline = {
-        active = {
-          left = {
-            { 'mode', 'paste' },
-            { 'readonly', 'filename', 'modified' }
-          },
-          right = {
-            { 'lineinfo' },
-            { 'percent' },
-            { 'fileencoding', 'filetype' }
-          },
+      require("lualine").setup({
+        options = {
+          theme = "powerline_dark",
+          component_separators = { left = "", right = "" },
+          section_separators = { left = "", right = "" },
+          globalstatus = true, -- Keep one single statusline at the bottom
         },
-        component_function = {
-          filename = 'LightlineFilename'
+        sections = {
+          lualine_a = { "mode" },
+          lualine_b = { "branch", "diff", "diagnostics" },
+          lualine_c = { { "filename", path = 1 } }, -- path = 1 shows relative path
+          lualine_x = { "encoding", "fileformat", "filetype" },
+          lualine_y = { "progress" },
+          lualine_z = { "location" },
         },
-      }
-      function LightlineFilenameInLua(opts)
-        if vim.fn.expand('%:t') == '' then
-          return '[No Name]'
-        else
-          return vim.fn.getreg('%')
-        end
-      end
-      -- https://github.com/itchyny/lightline.vim/issues/657
-      vim.api.nvim_exec(
-        [[
-        function! g:LightlineFilename()
-        return v:lua.LightlineFilenameInLua()
-        endfunction
-        ]],
-        true
-      )
-    end
-  },
+      })
+    end,
+  }
 }
