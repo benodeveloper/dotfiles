@@ -6,7 +6,10 @@ return {
     formatters_by_ft = {
       -- Use rustfmt for Rust files
       rust = { "rustfmt" },
-      -- You can add more here later, e.g., lua = { "stylua" }
+      typescript = { "prettier" },
+      javascript = { "prettier" },
+      typescriptreact = { "prettier" },
+      javascriptreact = { "prettier" },
     },
     -- This is the "Magic" part that replaces your manual autocommands
     format_on_save = function(bufnr)

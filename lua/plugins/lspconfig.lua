@@ -13,7 +13,7 @@ return {
       end
       require("mason").setup()
       require("mason-lspconfig").setup({
-        ensure_installed = { "rust_analyzer" },
+        ensure_installed = { "rust_analyzer", "vtsls", "eslint"},
       })
       -- Global Diagnostic Config (The "Helper" UI)
       vim.diagnostic.config({
@@ -47,6 +47,26 @@ return {
         },
       })
       vim.lsp.enable('rust_analyzer')
+
+      vim.lsp.config('vtsls', {
+        settings = {
+          typescript = {
+            inlayHints = {
+              parameterNames = { enabled = "all" },
+              variableTypes = { enabled = true },
+            },
+          },
+        },
+      })
+
+      vim.lsp.config('eslint', {
+        on_attach = function(client, bufnr)
+          vim.api.nvim_create_autocmd("BufWritePre", {
+            buffer = bufnr,
+            command = "EslintFixAll",
+          })
+        end,
+      })
 
       -- Global mappings.
       -- See `:help vim.diagnostic.*` for documentation on any of the below functions
