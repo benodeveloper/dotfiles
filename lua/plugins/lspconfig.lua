@@ -1,33 +1,43 @@
 return {
   {
     'neovim/nvim-lspconfig',
+    dependencies = {
+      'mason-org/mason.nvim',
+      'mason-org/mason-lspconfig.nvim',
+    },
     config = function()
+      require("mason").setup()
+      require("mason-lspconfig").setup({
+        ensure_installed = { "rust_analyzer" },
+      })
+      -- Global Diagnostic Config (The "Helper" UI)
+      vim.diagnostic.config({
+        virtual_text = false,  -- Shows error message next to code
+        signs = true,         -- Shows icons in the side column
+        underline = true,     -- Underlines the actual bad code
+        update_in_insert = false,
+        severity_sort = true,
+      })
       -- Setup language servers.
-
-      -- Rust
+      -- Standard nvim-lspconfig setup for Rust
       vim.lsp.config('rust_analyzer', {
-        -- Server-specific settings. See `:help lspconfig-setup`
         settings = {
           ["rust-analyzer"] = {
-            cargo = {
-              features = "all",
-            },
-            checkOnSave = {
-              enable = true,
-            },
-            check = {
-              command = "clippy",
-            },
-            imports = {
-              group = {
-                enable = false,
-              },
-            },
+            cargo = { features = "all" },
+            checkOnSave = { enable = true },
+            check = { command = "clippy" },
+            imports = { group = { enable = false } },
             completion = {
-              postfix = {
-                enable = false,
-              },
+              postfix = { enable = false },
+              autoimport = { enable = true }, -- Crucial for auto-imports
+              callable = { snippets = "fill_arguments" }, -- Adds () and arguments automatically
             },
+            diagnostics = {
+              enable = true,
+              experimental = { enable = true }
+            },
+            -- This makes unused code look "faded"
+            hover = { actions = { enable = true } },
           },
         },
       })
@@ -38,19 +48,31 @@ return {
       vim.keymap.set('n', '<leader>do', vim.diagnostic.open_float)
       vim.keymap.set('n', 'dp', vim.diagnostic.goto_prev)
       vim.keymap.set('n', 'dn', vim.diagnostic.goto_next)
-      vim.keymap.set('n', '<leader>d', vim.diagnostic.setloclist)
 
       -- Use LspAttach autocommand to only map the following keys
       -- after the language server attaches to the current buffer
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('UserLspConfig', {}),
         callback = function(ev)
+          local opts = { buffer = ev.buf }
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          -- TODO: find some way to make this hint only works in the current active line.
+          if client.server_capabilities.inlayHintProvider then
+            vim.lsp.inlay_hint.enable(false, { bufnr = ev.buf })
+
+            -- This maps <leader>ch to flip the current state
+            vim.keymap.set('n', '<leader>ch', function()
+              local current_state = vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf })
+              vim.lsp.inlay_hint.enable(not current_state, { bufnr = ev.buf })
+              print("Inlay hints: " .. (not current_state and "Enabled" or "Disabled"))
+            end, { buffer = ev.buf, desc = "Toggle Inlay Hints" })
+          end
+
           -- Enable completion triggered by <c-x><c-o>
           vim.bo[ev.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
           -- Buffer local mappings.
           -- See `:help vim.lsp.*` for documentation on any of the below functions
-          local opts = { buffer = ev.buf }
           vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
           vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
           vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
@@ -61,35 +83,14 @@ return {
           vim.keymap.set('n', '<leader>wl', function()
             print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
           end, opts)
-          --vim.keymap.set('n', '<leader>D', vim.lsp.buf.type_definition, opts)
-          -- vim.keymap.set('n', '<leader>r', vim.lsp.buf.rename, opts)
-          vim.keymap.set({ 'n', 'v' }, '<leader>a', vim.lsp.buf.code_action, opts)
+          vim.keymap.set('n', '<leader>dt', vim.lsp.buf.type_definition, opts)
+          vim.keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts)
           vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
-          vim.keymap.set('n', '<leader>f', function()
-            vim.lsp.buf.format { async = true }
-          end, opts)
 
-          local client = vim.lsp.get_client_by_id(ev.data.client_id)
-
-          -- TODO: find some way to make this only apply to the current line.
-          if client.server_capabilities.inlayHintProvider then
-            vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
-          end
 
           -- None of this semantics tokens business.
           -- https://www.reddit.com/r/neovim/comments/143efmd/is_it_possible_to_disable_treesitter_completely/
-          client.server_capabilities.semanticTokensProvider = nil
-
-          -- format on save for Rust
-          if client.server_capabilities.documentFormattingProvider then
-            vim.api.nvim_create_autocmd("BufWritePre", {
-              group = vim.api.nvim_create_augroup("RustFormat", { clear = true }),
-              buffer = bufnr,
-              callback = function()
-                vim.lsp.buf.format({ bufnr = bufnr })
-              end,
-            })
-          end
+          -- client.server_capabilities.semanticTokensProvider = nil
         end,
       })
     end

@@ -24,6 +24,25 @@ vim.keymap.set("n", "H", ":bprevious<CR>", { desc = "Previous buffer" })
 
 -- Close the current buffer
 vim.keymap.set("n", "<leader>bd", ":bdelete<CR>", { desc = "Close current buffer" })
+-- Close all buffers
+vim.keymap.set('n', '<leader>bda', function()
+  -- %bd: "buffer delete" all (%)
+  -- e: ignore errors (like modified buffers)
+  vim.cmd('%bd') 
+  print("All buffers deleted")
+end, { desc = "Delete all buffers" })
+
+-- Close all buffers EXCEPT the current one
+vim.keymap.set('n', '<leader>bdP', function()
+  -- %bd: delete all
+  -- e: ignore errors
+  -- |: then (sequence command)
+  -- e#: edit the alternate file (the one you were just on)
+  -- |: then
+  -- bd#: delete the empty alternate buffer created by the switch
+  vim.cmd('%bd|e#|bd#')
+  print("Other buffers cleared")
+end, { desc = "Delete other buffers" })
 
 -- Better window navigation
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
@@ -64,3 +83,19 @@ vim.keymap.set("n", "<leader><Tab><Tab>", "<cmd>enew<cr>", { desc = "New empty d
 
 -- Tap z twice to center the cursor on the screen
 vim.keymap.set("n", "zz", "zz", { desc = "Center screen" })
+
+-- Manual Format File
+vim.keymap.set("n", "<leader>cf", function()
+  require("conform").format({ async = true, lsp_fallback = true })
+end, { desc = "Format Code" })
+
+-- Toggle for auto-formatting
+vim.keymap.set("n", "<leader>tf", function()
+  if vim.g.disable_autoformat then
+    vim.g.disable_autoformat = false
+    print("Auto-format: ENABLED")
+  else
+    vim.g.disable_autoformat = true
+    print("Auto-format: DISABLED")
+  end
+end, { desc = "Toggle format on save" })
