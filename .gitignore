@@ -1,0 +1,7 @@
+.netrwhist
+undo/
+backups/
+
+fish/fish_history
+
+.DS_Store
