@@ -9,16 +9,30 @@ return {
     },
     lazy = false, -- neo-tree will lazily load itself
     config = function()
-    require("neo-tree").setup({
-      window = {
-        mappings = {
-          -- Map 'l' to the "open" command
-          ["l"] = "open",
-          -- Map 'h' to close a node or go up a directory
-          ["h"] = "close_node",
+      require("neo-tree").setup({
+        filesystem = {
+          filtered_items = {
+            hide_dotfiles = false, -- Show dotfiles
+            hide_gitignored = true, -- Hide files ignored by git
+            hide_by_name = {
+              ".DS_Store",
+              "thumbs.db",
+              "node_modules",
+            },
+            never_show = { -- Even if "show hidden" is on, these stay hidden
+              ".git",
+            },
+          },
         },
-      },
-    })
-  end,
+        window = {
+          mappings = {
+            -- Map 'l' to the "open" command
+            ["l"] = "open",
+            -- Map 'h' to close a node or go up a directory
+            ["h"] = "close_node",
+          },
+        },
+      })
+    end,
   }
 }

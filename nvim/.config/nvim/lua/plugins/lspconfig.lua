@@ -17,7 +17,7 @@ return {
       })
       -- Global Diagnostic Config (The "Helper" UI)
       vim.diagnostic.config({
-        virtual_text = false,  -- Shows error message next to code
+        virtual_text = true,  -- Shows error message next to code
         signs = true,         -- Shows icons in the side column
         underline = true,     -- Underlines the actual bad code
         update_in_insert = false,
