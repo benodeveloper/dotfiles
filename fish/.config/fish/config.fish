@@ -1,28 +1,56 @@
+set -l OS (uname) # -l makes it a local variable for this script only
+
 if test -f "$HOME/.cargo/env.fish"
     source "$HOME/.cargo/env.fish"
 else
     fish_add_path "$HOME/.cargo/bin"
 end
 
-fish_add_path "/opt/nvim-linux-x86_64/bin"
-fish_add_path "/opt/gradle/gradle-8.14/bin"
+# --- macOS Specific Paths ---
+if test "$OS" = "Darwin"
+  fish_add_path /usr/local/opt/php@8.3/bin
+  fish_add_path /usr/local/opt/php@8.3/sbin
+  fish_add_path /usr/local/opt/openjdk@21/bin
+  fish_add_path $HOME/.local/bin
+  fish_add_path $HOME/.composer/vendor/bin
+  fish_add_path $HOME/develop/flutter/bin
+  fish_add_path /usr/local/opt/postgresql@17/bin
 
-set -gx ANDROID_HOME "$HOME/android-sdk"
-fish_add_path "$ANDROID_HOME/cmdline-tools/latest/bin"
-fish_add_path "$ANDROID_HOME/platform-tools"
-fish_add_path "$ANDROID_HOME/emulator"
+  set -gx ANDROID_HOME "$HOME/android-sdk"
+  fish_add_path "$ANDROID_HOME/cmdline-tools/latest/bin"
+  fish_add_path "$ANDROID_HOME/platform-tools"
+  fish_add_path "$ANDROID_HOME/emulator"
 
-fish_add_path "$HOME/flutter/bin"
+  fish_add_path "$HOME/flutter/bin"
 
-set -gx JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64
+  set -gx JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64
 
-set -gx SDKMAN_DIR "$HOME/.sdkman"
-if test -s "$HOME/.sdkman/bin/sdkman-init.sh"
-    # Note: sdkman is bash-based. For full compatibility,
-    # many use the 'oh-my-fish/plugin-sdkman'
+  # --- GStreamer Settings ---
+  set -gx GST_RESOURCES /Library/Frameworks/GStreamer.framework/Versions/Current
+  # Check the 'Commands' directory you found
+  set -l gst_bin_path /Library/Frameworks/GStreamer.framework/Commands
+  
+  if test -d $gst_bin_path
+      fish_add_path $gst_bin_path
+      
+      # Point to the libraries and pkgconfig inside the versioned folder
+      set -gx PKG_CONFIG_PATH $GST_RESOURCES/lib/pkgconfig $PKG_CONFIG_PATH
+      set -gx DYLD_LIBRARY_PATH $GST_RESOURCES/lib $DYLD_LIBRARY_PATH
+  end
+
+  set -gx SDKMAN_DIR "$HOME/.sdkman"
+  # Environment Variables (Non-PATH)
+  set -gx HOMEBREW_NO_AUTO_UPDATE 1
 end
 
-set -gx HOMEBREW_NO_AUTO_UPDATE 1
+# --- Linux / WSL Specific Paths ---
+if test "$OS" = "Linux"
+  fish_add_path "/opt/nvim-linux-x86_64/bin"
+  fish_add_path "/opt/gradle/gradle-8.14/bin"
+end
+
+# --- PATH Updates ---
+
 
 abbr -a c cargo
 abbr -a e nvim
