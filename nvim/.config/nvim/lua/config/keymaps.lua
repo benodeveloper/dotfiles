@@ -23,7 +23,7 @@ vim.keymap.set("n", "L", ":bnext<CR>", { desc = "Next buffer" })
 vim.keymap.set("n", "H", ":bprevious<CR>", { desc = "Previous buffer" })
 
 -- Close the current buffer
-vim.keymap.set("n", "<leader>bd", ":bdelete<CR>", { desc = "Close current buffer" })
+vim.keymap.set("n", "<leader>bd", ":confirm bdelete<CR>", { desc = "Close current buffer (with confirm)" })
 -- Close all buffers
 vim.keymap.set('n', '<leader>bda', function()
   -- %bd: "buffer delete" all (%)
