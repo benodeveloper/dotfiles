@@ -1,4 +1,5 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
 SETUVAR __fish_initialized:4300
+SETUVAR fish_key_bindings:fish_default_key_bindings
 SETUVAR fish_user_paths:/Users/benodeveloper/\x2ecargo/bin\x1e/home/benodeveloper/flutter/bin\x1e/home/benodeveloper/android\x2dsdk/cmdline\x2dtools/latest/bin\x1e/opt/gradle/gradle\x2d8\x2e14/bin\x1e/opt/nvim\x2dlinux\x2dx86_64/bin\x1e/home/benodeveloper/\x2ecargo/bin
