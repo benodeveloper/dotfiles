@@ -7,7 +7,9 @@ return {
 
         local set = vim.keymap.set
 
-        -- Add cursors above/below
+        -- Add cursors above/below 
+        -- CONFLICT: If you have multiple cursors active, you might try to move windows 
+        -- and accidentally add cursors, or vice versa, check the kepmaps.lua
         set({"n", "v"}, "<C-k>", function() mc.addCursor("k") end, { desc = "Add cursor above" })
         set({"n", "v"}, "<C-j>", function() mc.addCursor("j") end, { desc = "Add cursor below" })
 
