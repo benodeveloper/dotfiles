@@ -24,25 +24,40 @@ vim.keymap.set("n", "H", ":bprevious<CR>", { desc = "Previous buffer" })
 
 -- Close the current buffer
 vim.keymap.set("n", "<leader>bd", ":confirm bdelete<CR>", { desc = "Close current buffer (with confirm)" })
--- Close all buffers
-vim.keymap.set('n', '<leader>bda', function()
-  -- %bd: "buffer delete" all (%)
-  -- e: ignore errors (like modified buffers)
-  vim.cmd('%bd') 
-  print("All buffers deleted")
-end, { desc = "Delete all buffers" })
 
--- Close all buffers EXCEPT the current one
+-- Delete all buffers EXCEPT the current one
 vim.keymap.set('n', '<leader>bdP', function()
-  -- %bd: delete all
-  -- e: ignore errors
-  -- |: then (sequence command)
-  -- e#: edit the alternate file (the one you were just on)
-  -- |: then
-  -- bd#: delete the empty alternate buffer created by the switch
-  vim.cmd('%bd|e#|bd#')
-  print("Other buffers cleared")
+    local current = vim.api.nvim_get_current_buf()
+    local buffers = vim.api.nvim_list_bufs()
+
+    for _, bufnr in ipairs(buffers) do
+        if bufnr ~= current and vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
+            local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr })
+            if buftype == "terminal" then
+                vim.cmd("bdelete! " .. bufnr)
+            else
+                vim.cmd("confirm bdelete " .. bufnr)
+            end
+        end
+    end
+    print("Other buffers cleared")
 end, { desc = "Delete other buffers" })
+
+-- Delete all buffers
+vim.keymap.set('n', '<leader>bda', function()
+    local buffers = vim.api.nvim_list_bufs()
+    for _, bufnr in ipairs(buffers) do
+        if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
+            local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr })
+            if buftype == "terminal" then
+                vim.cmd("bdelete! " .. bufnr)
+            else
+                vim.cmd("confirm bdelete " .. bufnr)
+            end
+        end
+    end
+    print("All buffers closed")
+end, { desc = "Delete all buffers" })
 
 -- Better window navigation
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
@@ -80,9 +95,6 @@ vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help ta
 
 -- Tap Tab twice to create a new empty scratch buffer
 vim.keymap.set("n", "<leader><Tab><Tab>", "<cmd>enew<cr>", { desc = "New empty draft" })
-
--- Tap z twice to center the cursor on the screen
-vim.keymap.set("n", "zz", "zz", { desc = "Center screen" })
 
 -- Manual Format File
 vim.keymap.set("n", "<leader>cf", function()
