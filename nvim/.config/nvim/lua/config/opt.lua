@@ -34,7 +34,7 @@ opt.showmode = false                           -- Don't show mode in command lin
 opt.pumheight = 10                             -- Popup menu height 
 opt.pumblend = 10                              -- Popup menu transparency 
 opt.winblend = 0                               -- Floating window transparency 
-opt.conceallevel = 0                           -- Don't hide markup 
+opt.conceallevel = 2                           -- Hide * markup for bold and italic, but not markers with substitutions
 opt.concealcursor = ""                         -- Don't hide cursor line markup 
 opt.lazyredraw = true                          -- Don't redraw during macros
 opt.synmaxcol = 300                            -- Syntax highlighting limit 
@@ -51,7 +51,14 @@ opt.ttimeoutlen = 0                            -- Key code timeout
 opt.autoread = true                            -- Auto reload files changed outside vim
 opt.autowrite = false                          -- Don't auto save
 
-vim.opt.fillchars:append({ eob = " " })        -- Replace the default ~ with a blank space
+opt.fillchars = {
+  foldopen = "",
+  foldclose = "",
+  fold = " ",
+  foldsep = " ",
+  diff = "╱",
+  eob = " ",
+}
 
 -- Behavior settings
 opt.hidden = true                              -- Allow hidden buffers // AWARE
@@ -62,7 +69,7 @@ opt.iskeyword:append("-")                      -- Treat dash as part of word
 opt.path:append("**")                          -- include subdirectories in search
 opt.selection = "inclusive"                    -- Selection behavior
 opt.mouse = "a"                                -- Enable mouse support
-opt.clipboard:append("unnamedplus")            -- Use system clipboard
+opt.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus" -- Sync with system clipboard
 opt.modifiable = true                          -- Allow buffer modifications
 opt.encoding = "UTF-8"                         -- Set encoding
 
@@ -70,9 +77,12 @@ opt.encoding = "UTF-8"                         -- Set encoding
 opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175" -- AWARE
 
 -- Folding settings
-opt.foldmethod = "expr"                        -- Use expression for folding
+opt.foldmethod = "indent"                     
+opt.foldtext = ""
 opt.foldexpr = "nvim_treesitter#foldexpr()"    -- Use treesitter for folding
 opt.foldlevel = 99                             -- Start with all folds open
+opt.grepprg = "rg --vimgrep"
+opt.ignorecase = true                          -- Ignore case
 
 -- Split behavior
 opt.splitbelow = true                          -- Horizontal splits go below
@@ -81,6 +91,8 @@ opt.splitright = true                          -- Vertical splits go right
 -- Performance improvements
 opt.redrawtime = 10000
 opt.maxmempattern = 20000
+
+opt.spelllang = { "en" }
 
 -- Better diff options
 vim.opt.diffopt:append("linematch:60")
