@@ -11,20 +11,31 @@ return {
         local hl = "DiagnosticSign" .. type
         vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
       end
+      
       require("mason").setup()
       require("mason-lspconfig").setup({
-        ensure_installed = { "rust_analyzer", "vtsls", "eslint"},
+        ensure_installed = { 
+          "rust_analyzer", 
+          "vtsls", 
+          "eslint",
+          "intelephense",  -- Best PHP language server
+          "html",          -- HTML support (for Blade)
+          "cssls",         -- CSS support
+          "emmet_ls",      -- Emmet for HTML/Blade
+          "tailwindcss",   -- Tailwind CSS (commonly used with Laravel)
+        },
       })
-      -- Global Diagnostic Config (The "Helper" UI)
+      
+      -- Global Diagnostic Config
       vim.diagnostic.config({
-        virtual_text = true,  -- Shows error message next to code
-        signs = true,         -- Shows icons in the side column
-        underline = true,     -- Underlines the actual bad code
+        virtual_text = true,
+        signs = true,
+        underline = true,
         update_in_insert = false,
         severity_sort = true,
       })
-      -- Setup language servers.
-      -- Standard nvim-lspconfig setup for Rust
+      
+      -- Rust Analyzer
       vim.lsp.config('rust_analyzer', {
         settings = {
           ["rust-analyzer"] = {
@@ -34,20 +45,20 @@ return {
             imports = { group = { enable = false } },
             completion = {
               postfix = { enable = false },
-              autoimport = { enable = true }, -- Crucial for auto-imports
-              callable = { snippets = "fill_arguments" }, -- Adds () and arguments automatically
+              autoimport = { enable = true },
+              callable = { snippets = "fill_arguments" },
             },
             diagnostics = {
               enable = true,
               experimental = { enable = true }
             },
-            -- This makes unused code look "faded"
             hover = { actions = { enable = true } },
           },
         },
       })
       vim.lsp.enable('rust_analyzer')
 
+      -- TypeScript/JavaScript
       vim.lsp.config('vtsls', {
         settings = {
           typescript = {
@@ -59,6 +70,7 @@ return {
         },
       })
 
+      -- ESLint
       vim.lsp.config('eslint', {
         on_attach = function(client, bufnr)
           vim.api.nvim_create_autocmd("BufWritePre", {
@@ -68,24 +80,136 @@ return {
         end,
       })
 
-      -- Global mappings.
-      -- See `:help vim.diagnostic.*` for documentation on any of the below functions
+      -- PHP/Laravel - Intelephense 
+      vim.lsp.config('intelephense', {
+        settings = {
+          intelephense = {
+            files = {
+              maxSize = 5000000,
+              associations = {
+                "*.php",
+                "*.blade.php",  
+              },
+            },
+            format = {
+              enable = true,
+            },
+            environment = {
+              phpVersion = "8.3",
+            },
+            stubs = {
+              -- Laravel stubs for better autocompletion
+              "apache", "bcmath", "bz2", "calendar", "com_dotnet", "Core", 
+              "ctype", "curl", "date", "dba", "dom", "enchant", "exif", 
+              "FFI", "fileinfo", "filter", "fpm", "ftp", "gd", "gettext", 
+              "gmp", "hash", "iconv", "imap", "intl", "json", "ldap", 
+              "libxml", "mbstring", "meta", "mysqli", "oci8", "odbc", 
+              "openssl", "pcntl", "pcre", "PDO", "pdo_ibm", "pdo_mysql", 
+              "pdo_pgsql", "pdo_sqlite", "pgsql", "Phar", "posix", "pspell", 
+              "readline", "Reflection", "session", "shmop", "SimpleXML", 
+              "snmp", "soap", "sockets", "sodium", "SPL", "sqlite3", 
+              "standard", "superglobals", "sysvmsg", "sysvsem", "sysvshm", 
+              "tidy", "tokenizer", "xml", "xmlreader", "xmlrpc", "xmlwriter", 
+              "xsl", "Zend OPcache", "zip", "zlib",
+              -- Laravel specific
+              "laravel", "phpunit",
+            },
+          },
+        },
+        filetypes = { "php", "blade" }, 
+      })
+
+      -- HTML Language Server
+      vim.lsp.config('html', {
+        filetypes = { "html", "blade" },
+        init_options = {
+          configurationSection = { "html", "css", "javascript" },
+          embeddedLanguages = {
+            css = true,
+            javascript = true,
+          },
+          provideFormatter = true,
+        },
+      })
+
+      -- CSS Language Server
+      vim.lsp.config('cssls', {
+        settings = {
+          css = {
+            validate = true,
+            lint = {
+              unknownAtRules = "ignore",
+            },
+          },
+          scss = {
+            validate = true,
+            lint = {
+              unknownAtRules = "ignore",
+            },
+          },
+        },
+      })
+
+      -- Emmet (HTML/CSS expansion)
+      vim.lsp.config('emmet_ls', {
+        filetypes = { 
+          "html", 
+          "css", 
+          "scss", 
+          "javascript", 
+          "javascriptreact", 
+          "typescript", 
+          "typescriptreact",
+          "blade",
+        },
+      })
+
+      -- Tailwind CSS
+      vim.lsp.config('tailwindcss', {
+        filetypes = { 
+          "html", 
+          "css", 
+          "scss", 
+          "javascript", 
+          "javascriptreact", 
+          "typescript", 
+          "typescriptreact",
+          "blade",
+        },
+        init_options = {
+          userLanguages = {
+            blade = "html", 
+          },
+        },
+        settings = {
+          tailwindCSS = {
+            -- experimental = {
+            --   classRegex = {
+            --     -- Support for Blade class attributes
+            --     [[class: ['"]([^'"]*)['"]]],
+            --     [[:class=['"]([^'"]*)['"]]],
+            --   },
+            -- },
+          },
+        },
+      })
+
+      -- Global mappings
       vim.keymap.set('n', '<leader>do', vim.diagnostic.open_float)
       vim.keymap.set('n', 'dp', vim.diagnostic.goto_prev)
       vim.keymap.set('n', 'dn', vim.diagnostic.goto_next)
 
-      -- Use LspAttach autocommand to only map the following keys
-      -- after the language server attaches to the current buffer
+      -- LspAttach autocommand
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('UserLspConfig', {}),
         callback = function(ev)
           local opts = { buffer = ev.buf }
           local client = vim.lsp.get_client_by_id(ev.data.client_id)
-          -- TODO: find some way to make this hint only works in the current active line.
+          
+          -- Inlay hints
           if client.server_capabilities.inlayHintProvider then
             vim.lsp.inlay_hint.enable(false, { bufnr = ev.buf })
 
-            -- This maps <leader>ch to flip the current state
             vim.keymap.set('n', '<leader>ch', function()
               local current_state = vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf })
               vim.lsp.inlay_hint.enable(not current_state, { bufnr = ev.buf })
@@ -93,11 +217,10 @@ return {
             end, { buffer = ev.buf, desc = "Toggle Inlay Hints" })
           end
 
-          -- Enable completion triggered by <c-x><c-o>
+          -- Enable completion
           vim.bo[ev.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
-          -- Buffer local mappings.
-          -- See `:help vim.lsp.*` for documentation on any of the below functions
+          -- Buffer local mappings
           vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
           vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
           vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
@@ -111,22 +234,19 @@ return {
           vim.keymap.set('n', '<leader>dt', vim.lsp.buf.type_definition, opts)
           vim.keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts)
           vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
-
-
-          -- None of this semantics tokens business.
-          -- https://www.reddit.com/r/neovim/comments/143efmd/is_it_possible_to_disable_treesitter_completely/
-          -- client.server_capabilities.semanticTokensProvider = nil
+          vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)  -- Added rename
+          vim.keymap.set('n', '<leader>f', function()
+            vim.lsp.buf.format({ async = true })
+          end, opts)  -- Added formatting
         end,
       })
     end
   },
+  
   -- LSP-based code-completion
   {
     "hrsh7th/nvim-cmp",
-    -- load cmp on InsertEnter
     event = "InsertEnter",
-    -- these dependencies will only be loaded when cmp loads
-    -- dependencies are always lazy-loaded unless specified otherwise
     dependencies = {
       'neovim/nvim-lspconfig',
       "hrsh7th/cmp-nvim-lsp",
@@ -137,7 +257,6 @@ return {
       local cmp = require'cmp'
       cmp.setup({
         snippet = {
-          -- REQUIRED by nvim-cmp. get rid of it once we can
           expand = function(args)
             vim.snippet.expand(args.body)
           end,
@@ -147,8 +266,6 @@ return {
           ['<C-f>'] = cmp.mapping.scroll_docs(4),
           ['<C-Space>'] = cmp.mapping.complete(),
           ['<C-e>'] = cmp.mapping.abort(),
-          -- Accept currently selected item.
-          -- Set `select` to `false` to only confirm explicitly selected items.
           ['<C-y>'] = cmp.mapping.confirm({ select = true, behavior = cmp.ConfirmBehavior.Insert }),
           ['<C-j>'] = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Insert }),
           ['<C-k>'] = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Insert })
@@ -157,6 +274,7 @@ return {
           { name = 'nvim_lsp' },
         }, {
           { name = 'path' },
+          { name = 'buffer', keyword_length = 3 },  
         }),
         experimental = {
           ghost_text = true,
@@ -171,12 +289,12 @@ return {
       })
     end
   },
+  
   {
     "ray-x/lsp_signature.nvim",
     event = "VeryLazy",
     opts = {},
     config = function(_, opts)
-      -- Get signatures (and _only_ signatures) when in argument lists.
       require "lsp_signature".setup({
         doc_lines = 0,
         handler_opts = {
