@@ -83,8 +83,8 @@ vim.keymap.set("v", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 vim.keymap.set("v", "<", "<gv", { desc = "Indent left and reselect" })
 vim.keymap.set("v", ">", ">gv", { desc = "Indent right and reselect" })
 
--- Toggle Neo-tree, jump to it and find current file in the tree
-vim.keymap.set("n", "<leader>e", ":Neotree toggle left reveal<CR>", { desc = "Open file explorer" })
+-- Toggle NvimTree, jump to it and find current file in the tree
+vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Open file explorer" })
 
 -- Telescope setup
 local builtin = require('telescope.builtin')
