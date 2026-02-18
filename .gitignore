@@ -5,3 +5,4 @@ backups/
 fish/fish_history
 
 .DS_Store
+fish/.config/fish/variables
