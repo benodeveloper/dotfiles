@@ -70,16 +70,6 @@ return {
         },
       })
 
-      -- ESLint
-      vim.lsp.config('eslint', {
-        on_attach = function(client, bufnr)
-          vim.api.nvim_create_autocmd("BufWritePre", {
-            buffer = bufnr,
-            command = "EslintFixAll",
-          })
-        end,
-      })
-
       -- PHP/Laravel - Intelephense 
       vim.lsp.config('intelephense', {
         settings = {
