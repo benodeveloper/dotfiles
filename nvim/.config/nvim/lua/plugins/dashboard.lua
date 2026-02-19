@@ -44,22 +44,22 @@ return {
     })
 
     -- Disable folding and statuscolumn on the dashboard for a clean look
-    vim.api.nvim_create_autocmd("FileType", {
-      pattern = "alpha",
-      callback = function()
-        vim.opt_local.laststatus = 0
-        vim.opt_local.showtabline = 0
-      end,
-    })
+    -- vim.api.nvim_create_autocmd("FileType", {
+    --   pattern = "alpha",
+    --   callback = function()
+    --     vim.opt_local.laststatus = 0
+    --     vim.opt_local.showtabline = 0
+    --   end,
+    -- })
 
     -- Re-enable statusline and tabline when leaving dashboard
-    vim.api.nvim_create_autocmd("BufUnload", {
-      buffer = 0,
-      callback = function()
-        vim.opt.laststatus = 3
-        vim.opt.showtabline = 2
-      end,
-    })
+    -- vim.api.nvim_create_autocmd("BufUnload", {
+    --   buffer = 0,
+    --   callback = function()
+    --     vim.opt.laststatus = 3
+    --     vim.opt.showtabline = 2
+    --   end,
+    -- })
 
     -- Handle directory opening
     vim.api.nvim_create_autocmd("VimEnter", {
