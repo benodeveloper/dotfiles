@@ -6,6 +6,11 @@ return {
       view = {
         width = 30,
       },
+      -- To prevent name collisions
+      reload_on_bufenter = true,
+      renderer = {
+        group_empty = true,
+      },
       filters = {
         dotfiles = false,
       },
