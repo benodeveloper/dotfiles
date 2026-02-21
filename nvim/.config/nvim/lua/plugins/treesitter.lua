@@ -23,6 +23,8 @@ return {
         "rust",
         "blade",
         "php",
+        "xml",   -- For pom.xml
+        "yaml",  -- For application.yml
       })
       
       -- Wait for installation to complete (with 5 minute timeout)

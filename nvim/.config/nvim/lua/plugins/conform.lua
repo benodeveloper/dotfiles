@@ -10,6 +10,7 @@ return {
       javascript = { "eslint_d", "prettier" },
       typescriptreact = { "eslint_d", "prettier" },
       javascriptreact = { "eslint_d", "prettier" },
+      java = { "google-java-format" },
     },
     -- This is the "Magic" part that replaces your manual autocommands
     format_on_save = function(bufnr)

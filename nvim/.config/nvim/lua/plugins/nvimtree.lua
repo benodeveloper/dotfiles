@@ -13,6 +13,7 @@ return {
       },
       filters = {
         dotfiles = false,
+        custom = { "target", ".settings", ".project", ".classpath" },
       },
       hijack_directories = {
         enable = false,

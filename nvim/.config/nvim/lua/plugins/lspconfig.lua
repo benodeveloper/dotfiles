@@ -11,6 +11,9 @@ return {
         local hl = "DiagnosticSign" .. type
         vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
       end
+
+      local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+      vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
       
       require("mason").setup()
       require("mason-lspconfig").setup({
@@ -183,6 +186,7 @@ return {
           },
         },
       })
+
 
       -- Global mappings
       vim.keymap.set('n', '<leader>do', vim.diagnostic.open_float)

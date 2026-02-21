@@ -106,3 +106,9 @@ vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 -- Hide the command line when not in use
 opt.cmdheight = 0
+
+vim.api.nvim_create_autocmd("LspProgress", {
+  callback = function()
+    vim.cmd("redrawstatus")
+  end,
+})
