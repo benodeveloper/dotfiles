@@ -26,6 +26,7 @@ return {
           "cssls",         -- CSS support
           "emmet_ls",      -- Emmet for HTML/Blade
           "tailwindcss",   -- Tailwind CSS (commonly used with Laravel)
+          "jdtls"
         },
       })
       
