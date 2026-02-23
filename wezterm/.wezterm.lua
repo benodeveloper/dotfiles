@@ -9,36 +9,24 @@ end
 config.font = wezterm.font("JetBrainsMono Nerd Font Propo")
 config.font_size = 14
 config.line_height = 1.3
+config.force_reverse_video_cursor=true
 config.colors = {
-  foreground    = "#a6a28c",
-  background    = "#20201d",
-  cursor_bg     = "#a6a28c",
-  cursor_fg     = "#20201d",
-  cursor_border = "#a6a28c",
-  selection_fg  = "#fefbec",
-  selection_bg  = "#6e6b5e",
+  foreground = "#dcd7ba",
+		background = "#1f1f28",
 
-  ansi = {
-    "#20201d", -- black
-    "#d73737", -- red
-    "#60ac39", -- green
-    "#ae9513", -- yellow
-    "#6684e1", -- blue
-    "#b854d4", -- magenta
-    "#1fad83", -- cyan
-    "#a6a28c", -- white
-  },
+		cursor_bg = "#c8c093",
+		cursor_fg = "#c8c093",
+		cursor_border = "#c8c093",
 
-  brights = {
-    "#7d7a68", -- bright black (gray)
-    "#d73737", -- bright red
-    "#60ac39", -- bright green
-    "#ae9513", -- bright yellow
-    "#6684e1", -- bright blue
-    "#b854d4", -- bright magenta
-    "#1fad83", -- bright cyan
-    "#fefbec", -- bright white
-  },
+		selection_fg = "#c8c093",
+		selection_bg = "#2d4f67",
+
+		scrollbar_thumb = "#16161d",
+		split = "#16161d",
+
+		ansi = { "#090618", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a9589", "#c8c093" },
+		brights = { "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba" },
+		indexed = { [16] = "#ffa066", [17] = "#ff5d62" },
 }
 
 -- Transparency & Blur (Matches vim.opt.winblend/pumblend)
@@ -106,4 +94,3 @@ config.keys = {
 -- }
 
 return config
-
