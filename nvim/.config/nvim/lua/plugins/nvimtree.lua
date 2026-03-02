@@ -19,6 +19,11 @@ return {
         enable = false,
         auto_open = false,
       },
+      update_focused_file = {
+        enable = true,      
+        update_root = true,
+        ignore_list = {}, 
+      },
 
       on_attach = function(bufnr)
         local api = require "nvim-tree.api"
