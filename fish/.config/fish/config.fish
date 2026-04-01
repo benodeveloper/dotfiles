@@ -6,8 +6,4 @@ end
 set -gx NVM_DIR $HOME/.nvm
 
 
-# Added by Antigravity
-fish_add_path /Users/benodeveloper/.antigravity/antigravity/bin
-
-# Added by Antigravity
-fish_add_path /Users/benodeveloper/.antigravity/antigravity/bin
+direnv hook fish | source
