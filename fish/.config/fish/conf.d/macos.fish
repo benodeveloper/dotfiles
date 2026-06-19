@@ -14,7 +14,9 @@ if test (uname) = "Darwin"
   fish_add_path "$HOME/flutter/bin"
 
 # Java Home (Verify this path on your Mac, usually handled by /usr/libexec/java_home)
-  set -gx JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64
+# set -gx JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64
+  set -gx JAVA_HOME /usr/local/Cellar/openjdk@21/21.0.7/libexec/openjdk.jdk/Contents/Home
+  
 
 # GStreamer Settings
   set -gx GST_RESOURCES /Library/Frameworks/GStreamer.framework/Versions/Current
@@ -23,9 +25,11 @@ if test (uname) = "Darwin"
   if test -d $gst_bin_path
       fish_add_path $gst_bin_path
       set -gx PKG_CONFIG_PATH $GST_RESOURCES/lib/pkgconfig $PKG_CONFIG_PATH
-      set -gx DYLD_LIBRARY_PATH $GST_RESOURCES/lib $DYLD_LIBRARY_PATH
+      # set -gx DYLD_LIBRARY_PATH $GST_RESOURCES/lib $DYLD_LIBRARY_PATH
   end
 
 
   set -gx HOMEBREW_NO_AUTO_UPDATE 1
+  set -gx PATH $HOME/.rbenv/bin $PATH
+  rbenv init - | source
 end
