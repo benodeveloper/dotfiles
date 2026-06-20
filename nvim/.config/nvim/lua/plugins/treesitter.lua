@@ -10,25 +10,38 @@ return {
       })
 
       -- Install parsers and wait for them to finish
-      local install = require("nvim-treesitter").install({
-        "lua",
-        "vim",
-        "vimdoc",
-        "python",
-        "javascript",
-        "typescript",
-        "html",
-        "css",
-        "java",
-        "rust",
-        "blade",
-        "php",
-        "xml",   -- For pom.xml
-        "yaml",  -- For application.yml
+      local install = require("nvim-treesitter").setup({
+        ensure_installed ={
+          "lua",
+          "vim",
+          "vimdoc",
+          "python",
+          "javascript",
+          "typescript",
+          "html",
+          "css",
+          "java",
+          "rust",
+          "blade",
+          "php",
+          "xml",   -- For pom.xml
+          "yaml",  -- For application.yml
+        },
+        -- Disable forced synchronous installs and background auto-installs
+        sync_install = false,
+        auto_install = false,
+
+        -- Globally enable highlighting and indentation
+        highlight = {
+          enable = true,
+        },
+        indent = {
+          enable = true,
+        },
       })
-      
+
       -- Wait for installation to complete (with 5 minute timeout)
-      install:wait(300000)
+      -- install:wait(300000)
 
       -- Now enable highlighting only AFTER parsers are installed
       vim.api.nvim_create_autocmd("FileType", {
