@@ -25,6 +25,6 @@ window-height=30
 window-width=110
 keybind = shift+enter=text:\x1b\r
 font-family = "JetBrainsMono Nerd Font"
-font-size=16
-adjust-cell-height=14
+font-size=13
+adjust-cell-height=13
 
