@@ -1,43 +1,190 @@
-" Indentation
-set expandtab      " convert tabs to spaces
-set shiftwidth=4   " number of spaces to use for each indent
-set tabstop=4      " how many spaces a tab counts for
-set smartindent    " auto-indent new lines
-set number         " show absolute line numbers
-set relativenumber " show relative numbers (optional but very useful)
-set nowrap
 
-syntax on
-set termguicolors
-colorscheme default
-highlight Normal guibg=NONE ctermbg=NONE
-highlight NonText guibg=NONE ctermbg=NONE
+let mapleader = " "        " Leader key (space) 
+let maplocalleader = "\\"
+set number                  " Show absolute line numbers
+set relativenumber          " Show relative line numbers for quick motions
+set cursorline              " Highlight the current line
+set nowrap                  " Do not wrap long lines
+set scrolloff=10            " Keep 10 context lines above/below cursor
+set sidescrolloff=8         " Keep 8 columns left/right of cursor
+set expandtab               " Use spaces instead of tabs
+set autoindent              " Copy indent from current line
+set shiftwidth=2            " Indent width for >> and <<
+set tabstop=2               " How many spaces a tab counts for
+set softtabstop=2           " Soft tab stops while editing
+set smartindent             " Smart auto-indenting for C-like languages
 
-set clipboard=unnamedplus
+" Case-insensitive search unless uppercase used
+set ignorecase
+set smartcase
+
+set nohlsearch              " Do not highlight search results after search
+set incsearch               " Show matches as you type
+syntax on                   " Enable syntax highlighting
+set termguicolors           " Enable true color support
+set signcolumn=yes          " Always show sign column
+set colorcolumn=100         " Mark column at 100 chars
+set showmatch               " Highlight matching brackets
+set matchtime=2             " How long to show matching bracket (tenths of a second)
+set cmdheight=1             " Reserve one line for messages
+set completeopt=menuone,noinsert,noselect " Completion menu behavior
+set noshowmode              " Do not show mode (statusline plugin will)
+set pumheight=10            " Popup menu max height
+set pumblend=10             " Popup transparency
+set winblend=0              " Floating window transparency
+set conceallevel=0          " Do not conceal text by default
+set concealcursor=          " Do not conceal cursor line markup
+set lazyredraw              " Do not redraw while executing macros for speed
+set synmaxcol=300           " Limit syntax highlight column
+set nobackup                " Do not create backup files
+set nowritebackup           " Do not create writebackup
+set noswapfile              " Do not use swap files
+set undofile                " Enable persistent undo
+set undodir=~/.vim/undodir  " Directory for undo files (ensure this exists)
+set updatetime=300          " Faster completion and CursorHold events
+set timeoutlen=500          " Key timeout length (ms) 
+set ttimeoutlen=0           " Key code timeout length
+set autoread                " Auto reload files changed outside nvim
+set noautowrite             " Do not auto write files
+set hidden                  " Allow hidden buffers (keep buffers loaded)
+set noerrorbells            " Disable error bells
+set backspace=indent,eol,start " Better backspace behavior
+set noautochdir             " Do not auto change working directory
+set path+=**                " Include subdirectories in file searches
+set selection=inclusive     " Inclusive selection behavior
+set mouse=a                 " Enable mouse in all modes
+set clipboard=unnamedplus   " Use system clipboard
+set modifiable              " Allow buffer modifications
+set encoding=UTF-8          " Set file encoding
+
+" GUI cursor shape settings
+set guicursor=n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175
 
 
+set foldmethod=indent       " Use indent-based folding
+set foldtext=               " Empty fold text (use default)
+set foldexpr=nvim_treesitter#foldexpr() " Use treesitter foldexpr (requires treesitter plugin)
+set foldlevel=99            " Start with folds open
+set grepprg=rg\ --vimgrep   " Use ripgrep for :grep
+set splitbelow              " Horizontal splits go below
+set splitright              " Vertical splits go right
+set redrawtime=10000        " Increase redraw time for complex file
+set maxmempattern=20000     " Increase max mem pattern for regex
+set spelllang=en            " Spell language
+set diffopt+=linematch:60   " Improve diff algorithm
+
+" LSP progress redraw (User event from LSP plugins)
+augroup LspProgressRedraw
+  autocmd!
+  autocmd User LspProgress redrawstatus
+augroup END
+
+" Plugin manager (vim-plug) start
 call plug#begin('~/.local/share/nvim/plugged')
-
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'jiangmiao/auto-pairs'
-Plug 'neovim/nvim-lspconfig'       " Core LSP client configs
-Plug 'williamboman/mason.nvim'     " LSP/DAP/linter installer
-Plug 'williamboman/mason-lspconfig.nvim' " Bridge between mason and lspconfig
-Plug 'hrsh7th/nvim-cmp'            " Autocompletion engine
-Plug 'hrsh7th/cmp-nvim-lsp'        " LSP source for nvim-cmp
-Plug 'L3MON4D3/LuaSnip'            " Snippet engine
-Plug 'rafamadriz/friendly-snippets' " Prebuilt snippets
-
-
+Plug 'neovim/nvim-lspconfig'
+Plug 'williamboman/mason.nvim'
+Plug 'williamboman/mason-lspconfig.nvim'
+Plug 'hrsh7th/nvim-cmp'
+Plug 'hrsh7th/cmp-nvim-lsp'
+Plug 'L3MON4D3/LuaSnip'
+Plug 'rafamadriz/friendly-snippets'
+Plug 'rebelot/kanagawa.nvim'
+Plug 'nvim-tree/nvim-tree.lua' 
+Plug 'nvim-tree/nvim-web-devicons'
 call plug#end()
+
+
+" FZF layout
+let g:fzf_layout = { 'window': 'enew' }
+
+" Netrw tweaks
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+let g:netrw_browse_split = 0
+let g:netrw_altv = 1
+let g:netrw_keepdir = 0
+let g:netrw_localcopydircmd = 'cp -r'
+" TODO: use a custom modern file tree
+let g:loaded_netrw = 1
+let g:loaded_netrwPlugin = 1
+
+
+set autochdir           " Change directory to buffer (optional; you had this enabled earlier)
+
+" Mappings
+nnoremap <leader><leader> :Files<CR>
+nnoremap <leader>, :Rg<CR>
+nnoremap <leader>e :NvimTreeToggle<CR>
+
+" Colorscheme and transparency
+colorscheme kanagawa
+highlight Normal guibg=NONE ctermbg=NONE
+highlight NonText guibg=NONE ctermbg=NONE
+
+" TODO: Move complex plugin/LSP/cmp config into lua/*.lua and require() them from init.vim for clarity and speed.
+lua << EOF
+require("nvim-tree").setup({
+  sort = {
+    sorter = "case_sensitive",
+  },
+  view = {
+    width = 30,
+  },
+  renderer = {
+    group_empty = true,
+  },
+  filters = {
+    dotfiles = true,
+  },
+})
+EOF
 
 lua << EOF
 require("mason").setup()
 require("mason-lspconfig").setup {
-    ensure_installed = { "clangd" },
+    ensure_installed = { 
+        "clangd",
+        "ts_ls"
+        },
 }
 
 vim.lsp.config("clangd", {})
+
+vim.lsp.config("ts_ls", {
+ cmd = { 
+     "typescript-language-server", 
+     "--stdio"
+     },
+    filetypes = { 
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact"
+        },
+    root_dir = vim.fs.root(0, {
+        "package.json",
+        "tsconfig.json",
+        ".git"
+    }),
+})
+
+EOF
+
+lua << EOF
+local cmp = require'cmp'
+cmp.setup {
+  snippet = {
+    expand = function(args)
+      require'luasnip'.lsp_expand(args.body)
+    end,
+  },
+  sources = {
+    { name = 'nvim_lsp' },
+    { name = 'luasnip' },
+  },
+}
 EOF
 
