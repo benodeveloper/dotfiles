@@ -118,6 +118,26 @@ set autochdir           " Change directory to buffer (optional; you had this ena
 nnoremap <leader><leader> :Files<CR>
 nnoremap <leader>, :Rg<CR>
 nnoremap <leader>e :NvimTreeToggle<CR>
+" Map <leader>| to open a vertical split (use <Bar> to represent literal |)
+" Normal mode: open a vertical split
+nnoremap <silent> <leader><Bar> :vsplit<CR>
+
+" Insert mode: exit insert, open a vertical split
+inoremap <silent> <leader><Bar> <Esc>:vsplit<CR>
+
+" Terminal mode: leave terminal mode, open a vertical split
+tnoremap <silent> <leader><Bar> <C-\><C-n>:vsplit<CR>
+
+" Map <leader>- to open a horizontal split
+" Normal mode: open a horizontal split
+nnoremap <silent> <leader>- :split<CR>
+
+" Insert mode: exit insert, open a horizontal split
+inoremap <silent> <leader>- <Esc>:split<CR>
+
+" Terminal mode: leave terminal mode, open a horizontal split
+tnoremap <silent> <leader>- <C-\><C-n>:split<CR>
+
 
 " Colorscheme and transparency
 colorscheme kanagawa
