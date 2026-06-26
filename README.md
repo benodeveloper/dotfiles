@@ -54,3 +54,7 @@ stow tmux
 * Managed via the `nvim` directory (migrated with full history).
 * Optimized for a fast, IDE-like experience.
 
+
+curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
+  https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+

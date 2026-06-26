@@ -1,5 +1,8 @@
 [colors.primary]
-background = "#13161B"
+#background = "#13161B"
+background = '0x13161B'
+foreground = '0xc0c0c0'
+
 
 [font]
 size = 16

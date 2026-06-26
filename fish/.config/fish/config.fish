@@ -8,4 +8,4 @@ set -gx NVM_DIR $HOME/.nvm
 
 direnv hook fish | source
 
-fnm env --use-on-cd | source
+# fnm env --use-on-cd | source
