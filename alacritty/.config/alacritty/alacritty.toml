@@ -6,4 +6,5 @@ foreground = '0xc0c0c0'
 
 [font]
 size = 16
+normal = {family = "JetBrainsMono Nerd Font", style = "Regular"}
 
