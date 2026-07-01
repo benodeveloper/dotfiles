@@ -1,4 +1,3 @@
-
 let mapleader = " "        " Leader key (space) 
 let maplocalleader = "\\"
 set number                  " Show absolute line numbers
@@ -94,6 +93,7 @@ Plug 'rafamadriz/friendly-snippets'
 Plug 'rebelot/kanagawa.nvim'
 Plug 'nvim-tree/nvim-tree.lua' 
 Plug 'nvim-tree/nvim-web-devicons'
+Plug 'stevearc/conform.nvim'
 call plug#end()
 
 
@@ -111,10 +111,11 @@ let g:loaded_netrw = 1
 let g:loaded_netrwPlugin = 1
 
 
-set autochdir           " Change directory to buffer (optional; you had this enabled earlier)
 
 " Mappings
-nnoremap <leader><leader> :Files<CR>
+nnoremap <leader><leader> :Buffers<CR>
+nnoremap <leader>/ :Files<CR>
+
 nnoremap <leader>, :Rg<CR>
 nnoremap <leader>e :NvimTreeToggle<CR>
 " Map <leader>| to open a vertical split (use <Bar> to represent literal |)
@@ -143,6 +144,24 @@ nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
+
+" gd → Go to Definition
+nnoremap <silent> gd :lua vim.lsp.buf.definition()<CR>
+
+" gD → Go to Declaration (useful in C/C++)
+nnoremap <silent> gD :lua vim.lsp.buf.declaration()<CR>
+
+" gr → Go to References (shows where this function/variable is used)
+nnoremap <silent> gr :lua vim.lsp.buf.references()<CR>
+
+" K → Hover documentation (press Shift+k to see types/docs)
+nnoremap <silent> K :lua vim.lsp.buf.hover()<CR>
+
+" <leader>ca → Code Actions (use this to manually trigger an auto-import!)
+nnoremap <silent> <leader>ca :lua vim.lsp.buf.code_action()<CR>
+
+" Format the current file
+nnoremap <silent> <leader>f :lua require("conform").format({ async = true, lsp_format = "fallback" })<CR>
 
 
 
@@ -175,28 +194,42 @@ require("mason-lspconfig").setup {
     ensure_installed = { 
         "clangd",
         "ts_ls"
-        },
+    },
 }
 
-vim.lsp.config("clangd", {})
+-- Get the capabilities from cmp to enable auto-imports
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
+-- Configure and enable clangd
+vim.lsp.config("clangd", {
+    capabilities = capabilities,
+})
+vim.lsp.enable("clangd")
+
+-- Configure and enable ts_ls (TypeScript/React)
 vim.lsp.config("ts_ls", {
- cmd = { 
-     "typescript-language-server", 
-     "--stdio"
-     },
+    capabilities = capabilities,
+    -- Note: In Neovim 0.11+, nvim-lspconfig already provides the default cmd, 
+    -- filetypes, and root_dir for ts_ls automatically. You only need to define 
+    -- them here if you want to override the defaults, but I've kept your custom 
+    -- setup just in case you prefer it explicit!
+    cmd = { 
+        "typescript-language-server", 
+        "--stdio"
+    },
     filetypes = { 
         "javascript",
         "javascriptreact",
         "typescript",
         "typescriptreact"
-        },
+    },
     root_dir = vim.fs.root(0, {
         "package.json",
         "tsconfig.json",
         ".git"
     }),
 })
+vim.lsp.enable("ts_ls")
 
 EOF
 
@@ -297,3 +330,22 @@ cmp.setup {
 }
 EOF
 
+lua << EOF
+require("conform").setup({
+  -- Define the formatters for your languages
+  formatters_by_ft = {
+    javascript = { "prettier" },
+    typescript = { "prettier" },
+    javascriptreact = { "prettier" },
+    typescriptreact = { "prettier" },
+    c = { "clang-format" },
+    cpp = { "clang-format" },
+  },
+  
+  -- OPTIONAL: Uncomment the lines below if you want Neovim to automatically format every time you save a file!
+  -- format_on_save = {
+  --   timeout_ms = 500,
+  --   lsp_format = "fallback",
+  -- },
+})
+EOF
