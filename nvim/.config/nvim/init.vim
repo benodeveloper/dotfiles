@@ -98,7 +98,13 @@ call plug#end()
 
 
 " FZF layout
-let g:fzf_layout = { 'window': 'enew' }
+"let g:fzf_layout = { 'window': 'enew' }
+let g:fzf_layout = { 'down': '50%' }
+" Tell FZF to use ripgrep by default (respects .gitignore and skips hidden files)
+let $FZF_DEFAULT_COMMAND = 'rg --files --smart-case'
+" Custom FZF command to search EVERYTHING (includes hidden and ignored files)
+command! -bang -nargs=? -complete=dir AllFiles
+  \ call fzf#vim#files(<q-args>, {'source': 'rg --files --hidden --no-ignore --glob "!.git/*"'}, <bang>0)
 
 " Netrw tweaks
 let g:netrw_banner = 0
@@ -114,10 +120,18 @@ let g:loaded_netrwPlugin = 1
 
 " Mappings
 nnoremap <leader><leader> :Buffers<CR>
+
+" Clean search (ignores hidden/.gitignore)
 nnoremap <leader>/ :Files<CR>
 
+" Deep search (includes hidden/.gitignore) - Map to <leader>a for "All"
+nnoremap <leader>a :AllFiles<CR>
+
+" Search outside the project
+nnoremap <leader>F :Files <C-r>=getcwd()<CR>/
+
 nnoremap <leader>, :Rg<CR>
-nnoremap <leader>e :NvimTreeToggle<CR>
+nnoremap <leader>e :NvimTreeFindFileToggle<CR>
 " Map <leader>| to open a vertical split (use <Bar> to represent literal |)
 " Normal mode: open a vertical split
 nnoremap <silent> <leader><Bar> :vsplit<CR>
@@ -193,7 +207,8 @@ require("mason").setup()
 require("mason-lspconfig").setup {
     ensure_installed = { 
         "clangd",
-        "ts_ls"
+        "ts_ls",
+        "intelephense"
     },
 }
 
@@ -205,6 +220,12 @@ vim.lsp.config("clangd", {
     capabilities = capabilities,
 })
 vim.lsp.enable("clangd")
+
+-- Configure and enable intelephense for PHP
+vim.lsp.config("intelephense", {
+    capabilities = capabilities,
+})
+vim.lsp.enable("intelephense")
 
 -- Configure and enable ts_ls (TypeScript/React)
 vim.lsp.config("ts_ls", {
@@ -340,6 +361,7 @@ require("conform").setup({
     typescriptreact = { "prettier" },
     c = { "clang-format" },
     cpp = { "clang-format" },
+    php = { "pint" },
   },
   
   -- OPTIONAL: Uncomment the lines below if you want Neovim to automatically format every time you save a file!
