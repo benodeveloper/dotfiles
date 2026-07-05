@@ -94,6 +94,7 @@ Plug 'rebelot/kanagawa.nvim'
 Plug 'nvim-tree/nvim-tree.lua' 
 Plug 'nvim-tree/nvim-web-devicons'
 Plug 'stevearc/conform.nvim'
+Plug '3rd/image.nvim'
 call plug#end()
 
 
@@ -208,7 +209,9 @@ require("mason-lspconfig").setup {
     ensure_installed = { 
         "clangd",
         "ts_ls",
-        "intelephense"
+        "intelephense",
+        -- "jdtls",
+        -- "spring_boot"
     },
 }
 
@@ -252,6 +255,24 @@ vim.lsp.config("ts_ls", {
 })
 vim.lsp.enable("ts_ls")
 
+-- Configure and enable Java (JDTLS)
+vim.lsp.config("jdtls", {
+    capabilities = capabilities,
+    -- Use the system-wide jdtls command
+    cmd = { "/home/linuxbrew/.linuxbrew/bin/jdtls" },
+})
+vim.lsp.enable("jdtls")
+
+-- Configure and enable Spring Boot Tools
+vim.lsp.config("spring_boot", {
+    capabilities = capabilities,
+    -- Point to the binary Mason downloaded
+    cmd = { vim.fn.expand("~/.local/share/nvim/mason/bin/html-languageserver-javalang") },
+    -- Alternatively, depending on the mason version, the entry script might be:
+    -- cmd = { vim.fn.expand("~/.local/share/nvim/mason/bin/spring-boot-ls") },
+    filetypes = { "java", "yaml", "properties" },
+})
+vim.lsp.enable("spring_boot")
 EOF
 
 lua <<EOF
@@ -362,6 +383,7 @@ require("conform").setup({
     c = { "clang-format" },
     cpp = { "clang-format" },
     php = { "pint" },
+    java = { "google-java-format" },
   },
   
   -- OPTIONAL: Uncomment the lines below if you want Neovim to automatically format every time you save a file!
@@ -369,5 +391,32 @@ require("conform").setup({
   --   timeout_ms = 500,
   --   lsp_format = "fallback",
   -- },
+})
+EOF
+
+lua << EOF
+require("image").setup({
+  backend = "ueberzug", -- kitty Change to "ueberzug" or "sixel" if you don't use Kitty/WezTerm
+  integrations = {
+    markdown = {
+      enabled = true,
+      clear_in_insert_mode = false,
+      download_remote_images = true,
+      only_render_image_at_cursor = false,
+      filetypes = { "markdown", "vimwiki" }, -- Renders markdown images inline!
+    },
+    html = {
+      enabled = false,
+    },
+    css = {
+      enabled = false,
+    },
+  },
+  max_width = nil,
+  max_height = nil,
+  max_width_window_percentage = nil,
+  max_height_window_percentage = 50,
+  window_overlap_clear_enabled = false, -- Toggles clearing images when windows overlap
+  window_overlap_clear_ft_ignore = { "cmp_menu", "cmp_docs", "" },
 })
 EOF
