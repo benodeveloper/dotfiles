@@ -96,6 +96,7 @@ Plug 'nvim-tree/nvim-web-devicons'
 Plug 'stevearc/conform.nvim'
 Plug '3rd/image.nvim'
 Plug 'mfussenegger/nvim-jdtls'
+Plug 'kdheepak/lazygit.nvim'
 call plug#end()
 
 
@@ -122,6 +123,9 @@ let g:loaded_netrwPlugin = 1
 
 " Mappings
 nnoremap <leader><leader> :Buffers<CR>
+
+" setup mapping to call :LazyGit
+nnoremap <silent> <leader>gg :LazyGit<CR>
 
 " Clean search (ignores hidden/.gitignore)
 nnoremap <leader>/ :Files<CR>
