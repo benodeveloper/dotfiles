@@ -124,6 +124,15 @@ let g:loaded_netrwPlugin = 1
 " Mappings
 nnoremap <leader><leader> :Buffers<CR>
 
+" JDT: Update Config
+nnoremap <silent> <leader>jc :JdtUpdateConfig<CR>
+
+" JDT: Wipe Data and Restart
+nnoremap <silent> <leader>jw :JdtWipeDataAndRestart<CR>
+
+" JDT: View Bytecode
+nnoremap <silent> <leader>je :JdtBytecode<CR>
+
 " setup mapping to call :LazyGit
 nnoremap <silent> <leader>gg :LazyGit<CR>
 
