@@ -59,7 +59,7 @@ vim.lsp.config("jdtls", {
     capabilities = capabilities,
     -- Use the system-wide jdtls command
     cmd = { 
-      vim.fn.expand("~/.local/share/jdtls/bin/jdtls"),
+      vim.fn.expand("~/.local/share/nvim/mason/packages/jdtls/bin/jdtls"),
       "--jvm-arg=-javaagent:" .. vim.fn.expand("~/.local/share/java/lombok.jar")
     },
 })
