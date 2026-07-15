@@ -121,6 +121,8 @@ let g:loaded_netrwPlugin = 1
 
 
 
+" Tap Tab twice to create a new empty scratch buffer
+nnoremap <leader><Tab><Tab> :enew<CR>
 " Mappings
 nnoremap <leader><leader> :Buffers<CR>
 
