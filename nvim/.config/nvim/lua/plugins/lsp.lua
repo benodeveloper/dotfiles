@@ -64,3 +64,20 @@ vim.lsp.config("jdtls", {
     },
 })
 vim.lsp.enable("jdtls")
+
+
+vim.lsp.config("tailwindcss", {
+  capabilities = capabilities,
+
+  root_dir = vim.fs.root(0, {
+    "tailwind.config.js",
+    "tailwind.config.ts",
+    'postcss.config.ts',
+    'package.json',
+    'tsconfig.json',
+    'jsconfig.json'
+  }),
+})
+
+
+vim.lsp.enable("tailwindcss")

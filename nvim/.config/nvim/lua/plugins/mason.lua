@@ -5,6 +5,8 @@ require("mason-lspconfig").setup {
         "ts_ls",
         "intelephense",
         "jdtls",
-        -- "spring_boot"
+        -- "google-java-format",
+        "ts_ls",
+        "tailwindcss"
     },
 }
