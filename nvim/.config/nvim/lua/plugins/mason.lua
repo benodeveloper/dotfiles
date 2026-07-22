@@ -9,3 +9,11 @@ require("mason-lspconfig").setup {
         "tailwindcss"
     },
 }
+require("mason-tool-installer").setup({
+  ensure_installed = {
+    "prettier",
+    "clang-format",
+    "pint",
+    "google-java-format",
+  }
+})

@@ -97,6 +97,7 @@ Plug '3rd/image.nvim'
 Plug 'mfussenegger/nvim-jdtls'
 Plug 'kdheepak/lazygit.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
+Plug 'WhoIsSethDaniel/mason-tool-installer.nvim'
 call plug#end()
 
 
