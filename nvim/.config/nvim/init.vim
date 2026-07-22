@@ -53,7 +53,6 @@ set path+=**                " Include subdirectories in file searches
 set selection=inclusive     " Inclusive selection behavior
 set mouse=a                 " Enable mouse in all modes
 set clipboard=unnamedplus   " Use system clipboard
-set modifiable              " Allow buffer modifications
 set encoding=UTF-8          " Set file encoding
 
 " GUI cursor shape settings
@@ -112,8 +111,6 @@ command! -bang -nargs=? -complete=dir AllFiles
 " Disable netrw
 let g:loaded_netrw = 1
 let g:loaded_netrwPlugin = 1
-
-
 
 " Tap Tab twice to create a new empty scratch buffer
 nnoremap <leader><Tab><Tab> :enew<CR>
