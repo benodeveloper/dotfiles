@@ -12,6 +12,8 @@ set shiftwidth=2            " Indent width for >> and <<
 set tabstop=2               " How many spaces a tab counts for
 set softtabstop=2           " Soft tab stops while editing
 set smartindent             " Smart auto-indenting for C-like languages
+set fillchars=eob:\ ,fold:\ ,foldopen:,foldsep:\ ,foldclose:  " Hide ~ on empty lines at end of buffer
+
 
 " Case-insensitive search unless uppercase used
 set ignorecase
@@ -21,7 +23,7 @@ set nohlsearch              " Do not highlight search results after search
 set incsearch               " Show matches as you type
 syntax on                   " Enable syntax highlighting
 set termguicolors           " Enable true color support
-set signcolumn=yes          " Always show sign column
+set signcolumn=yes:1        " Ensure sign column doesn't show ~ placeholders
 set colorcolumn=100         " Mark column at 100 chars
 set showmatch               " Highlight matching brackets
 set matchtime=2             " How long to show matching bracket (tenths of a second)
@@ -100,6 +102,25 @@ Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 Plug 'WhoIsSethDaniel/mason-tool-installer.nvim'
 call plug#end()
 
+" Delete current buffer (keep window layout)
+nnoremap <silent> <leader>bd :bdelete<CR>
+
+" Delete current buffer but keep the split (open previous buffer)
+nnoremap <silent> <leader>q :bp\|bd #<CR>
+
+" Force delete (even if modified)
+nnoremap <silent> <leader>bD :bdelete!<CR>
+
+" Next / previous buffer
+nnoremap <silent> <Tab> :bnext<CR>
+nnoremap <silent> <S-Tab> :bprevious<CR>
+
+" Close all buffers except current
+nnoremap <silent> <leader>bo :%bd\|e#\|bd #<CR>
+
+" Wipeout buffer (completely remove, not just unload)
+nnoremap <silent> <leader>bw :bwipeout<CR>
+
 
 " FZF layout
 "let g:fzf_layout = { 'window': 'enew' }
@@ -109,6 +130,9 @@ let $FZF_DEFAULT_COMMAND = 'rg --files --smart-case'
 " Custom FZF command to search EVERYTHING (includes hidden and ignored files)
 command! -bang -nargs=? -complete=dir AllFiles
   \ call fzf#vim#files(<q-args>, {'source': 'rg --files --hidden --no-ignore --glob ''!.git/*'''}, <bang>0)
+
+" FZF buffer deletion: press Ctrl-D in :Buffers to delete
+autocmd FileType fzf tnoremap <buffer> <C-d> <C-\><C-n>:bd #<CR>
 
 " Disable netrw
 let g:loaded_netrw = 1
