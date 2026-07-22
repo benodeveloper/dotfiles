@@ -107,7 +107,7 @@ let g:fzf_layout = { 'down': '50%' }
 let $FZF_DEFAULT_COMMAND = 'rg --files --smart-case'
 " Custom FZF command to search EVERYTHING (includes hidden and ignored files)
 command! -bang -nargs=? -complete=dir AllFiles
-  \ call fzf#vim#files(<q-args>, {'source': 'rg --files --hidden --no-ignore --glob "!.git/*"'}, <bang>0)
+  \ call fzf#vim#files(<q-args>, {'source': 'rg --files --hidden --no-ignore --glob ''!.git/*'''}, <bang>0)
 
 " Disable netrw
 let g:loaded_netrw = 1
