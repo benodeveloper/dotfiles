@@ -96,6 +96,7 @@ Plug 'stevearc/conform.nvim'
 Plug '3rd/image.nvim'
 Plug 'mfussenegger/nvim-jdtls'
 Plug 'kdheepak/lazygit.nvim'
+Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 call plug#end()
 
 
