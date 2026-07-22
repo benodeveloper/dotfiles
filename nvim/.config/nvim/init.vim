@@ -109,13 +109,7 @@ let $FZF_DEFAULT_COMMAND = 'rg --files --smart-case'
 command! -bang -nargs=? -complete=dir AllFiles
   \ call fzf#vim#files(<q-args>, {'source': 'rg --files --hidden --no-ignore --glob "!.git/*"'}, <bang>0)
 
-" Netrw tweaks
-let g:netrw_banner = 0
-let g:netrw_liststyle = 3
-let g:netrw_browse_split = 0
-let g:netrw_altv = 1
-let g:netrw_keepdir = 0
-let g:netrw_localcopydircmd = 'cp -r'
+" Disable netrw
 let g:loaded_netrw = 1
 let g:loaded_netrwPlugin = 1
 
