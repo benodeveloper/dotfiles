@@ -46,9 +46,11 @@ vim.lsp.config("ts_ls", {
         "typescript",
         "typescriptreact"
     },
-    root_dir = function(bufnr)
-      return vim.fs.root(bufnr, { "package.json", "tsconfig.json", ".git" })
-    end,
+    root_dir = vim.fs.root(0, {
+        "package.json",
+        "tsconfig.json",
+        ".git"
+    }),
 })
 vim.lsp.enable("ts_ls")
 
