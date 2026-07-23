@@ -1,0 +1,416 @@
+#!/bin/bash
+# ==============================================================================
+# VPNBook CLI Manager
+# A professional CLI tool to manage, update, and launch OpenVPN profiles.
+# ==============================================================================
+
+# --- GLOBAL VARIABLES ---
+VPN_DIR="/etc/vpn"
+SERVERS_DIR="$VPN_DIR/servers"
+CRED_DIR="$VPN_DIR/credentials"
+INI_FILE="$VPN_DIR/vpn_profiles.ini"
+AUTH_FILE="$CRED_DIR/default.txt"
+DATE_FILE="$CRED_DIR/.last_fetch_date"
+ACTIVE_VPN_FILE="/tmp/active_vpn_profile.txt"
+
+# --- UI COLORS & STYLES ---
+C_RESET='\033[0m'
+C_BOLD='\033[1m'
+C_RED='\033[31m'
+C_GREEN='\033[32m'
+C_YELLOW='\033[33m'
+C_BLUE='\033[34m'
+C_CYAN='\033[36m'
+C_GRAY='\033[90m'
+
+# Trap Ctrl+C to restore the cursor if the user aborts during the spinner
+trap 'tput cnorm; echo -e "\n${C_RED}Aborted by user.${C_RESET}"; exit 1' INT
+
+# Ensure script is run as root
+if [ "$EUID" -ne 0 ]; then
+  echo -e "${C_RED}❌ Please run this script with sudo: sudo vpn [command]${C_RESET}"
+  exit 1
+fi
+
+# ==============================================================================
+# CORE FUNCTIONS
+# ==============================================================================
+
+function print_header() {
+    echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
+    echo -e "${C_CYAN}${C_BOLD}  $1${C_RESET}"
+    echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
+}
+
+function check_dependencies() {
+    echo -e "${C_CYAN}🔍 Checking system dependencies...${C_RESET}"
+    
+    local missing_deps=0
+    for cmd in curl perl awk grep tput; do
+        if ! command -v $cmd >/dev/null 2>&1; then
+            echo -e "${C_RED}❌ Missing required tool: $cmd${C_RESET}"
+            missing_deps=1
+        fi
+    done
+
+    if [ $missing_deps -eq 1 ]; then
+        echo -e "${C_YELLOW}Please install the missing tools and try again.${C_RESET}"
+        exit 1
+    fi
+
+    if ! command -v openvpn >/dev/null 2>&1 && ! command -v openvpn2 >/dev/null 2>&1; then
+        read -p "⚠️ OpenVPN is not installed. Install it now via MacPorts? (y/n): " INSTALL_ANS
+        if [[ "$INSTALL_ANS" =~ ^[Yy]$ ]]; then
+            echo -e "${C_CYAN}⚙️  Installing OpenVPN (openvpn2)...${C_RESET}"
+            if ! port install openvpn2; then
+                echo -e "${C_RED}❌ Error: Failed to install OpenVPN. Please check MacPorts.${C_RESET}"
+                exit 1
+            fi
+        else
+            echo -e "${C_RED}❌ Cannot continue without OpenVPN.${C_RESET}"
+            exit 1
+        fi
+    fi
+    echo -e "${C_GREEN}✅ All dependencies met.${C_RESET}"
+}
+
+function fetch_credentials() {
+    echo -e "${C_CYAN}🕵️  Scraping latest credentials from VPNBook...${C_RESET}"
+    
+    mkdir -p "$CRED_DIR"
+    local vpn_page=$(curl -sL "https://www.vpnbook.com/freevpn/openvpn")
+
+    local fetched_user=$(echo "$vpn_page" | perl -0777 -ne 'print $1 if /<label[^>]*>[^<]*Username[^<]*<\/label>.*?<code[^>]*>([^<]+)<\/code>/is' | xargs)
+    local fetched_pass=$(echo "$vpn_page" | perl -0777 -ne 'print $1 if /<label[^>]*>[^<]*Password[^<]*<\/label>.*?<code[^>]*>([^<]+)<\/code>/is' | xargs)
+
+    if [ -n "$fetched_user" ] && [ -n "$fetched_pass" ]; then
+        echo "$fetched_user" > "$AUTH_FILE"
+        echo "$fetched_pass" >> "$AUTH_FILE"
+        date +%Y-%m-%d > "$DATE_FILE"
+        echo -e "${C_GREEN}🔑 Success! Extracted -> User: ${C_BOLD}$fetched_user${C_RESET}${C_GREEN} | Pass: ${C_BOLD}$fetched_pass${C_RESET}"
+    else
+        echo -e "${C_YELLOW}⚠️  Warning: Could not auto-extract credentials. VPNBook layout may have changed.${C_RESET}"
+        if [ ! -f "$AUTH_FILE" ]; then
+            echo "vpnbook" > "$AUTH_FILE"
+            echo "PLACEHOLDER_PASSWORD" >> "$AUTH_FILE"
+        fi
+    fi
+    chown -R $SUDO_USER:staff "$CRED_DIR"
+}
+
+function fetch_servers() {
+    echo -e "${C_CYAN}📥 Fetching OpenVPN configurations...${C_RESET}"
+    
+    mkdir -p "$SERVERS_DIR"
+    echo "# Auto-generated VPN Profiles" > "$INI_FILE"
+
+    local hostnames=(
+      "us16.vpnbook.com" "us178.vpnbook.com" "ca149.vpnbook.com" "ca196.vpnbook.com"
+      "uk205.vpnbook.com" "uk68.vpnbook.com" "de20.vpnbook.com" "de220.vpnbook.com"
+      "fr200.vpnbook.com" "fr2311.vpnbook.com"
+    )
+    local protocols=("tcp443" "tcp80" "udp53" "udp25000")
+    local counter=0
+
+    for host in "${hostnames[@]}"; do
+        local short_name=$(echo "$host" | cut -d'.' -f1)
+        for proto in "${protocols[@]}"; do
+            local profile_name="vpnbook-${short_name}-${proto}"
+            local config_path="${SERVERS_DIR}/${profile_name}.ovpn"
+            local api_url="https://www.vpnbook.com/api/openvpn?hostname=${host}&protocol=${proto}"
+            
+            echo -e "  ${C_GRAY}-> Downloading ${profile_name}...${C_RESET}"
+            curl -s -L "$api_url" -o "$config_path"
+            
+            if grep -q "remote " "$config_path" 2>/dev/null; then
+                cat >> "$INI_FILE" <<EOF
+
+[${profile_name}]
+config=${config_path}
+auth=${AUTH_FILE}
+EOF
+                counter=$((counter+1))
+            else
+                rm -f "$config_path"
+            fi
+        done
+    done
+    
+    chown -R $SUDO_USER:staff "$SERVERS_DIR"
+    chown $SUDO_USER:staff "$INI_FILE"
+    echo -e "${C_GREEN}✅ Successfully generated ${counter} VPN profiles.${C_RESET}"
+}
+
+# Converts a raw profile name into a readable human format
+function format_vpn_name() {
+    local raw=$1
+    local host=$(echo "$raw" | cut -d'-' -f2)
+    local proto=$(echo "$raw" | cut -d'-' -f3)
+
+    local country=""
+    case "$host" in
+        us*) country="USA" ;;
+        ca*) country="Canada" ;;
+        uk*) country="UK" ;;
+        de*) country="Germany" ;;
+        fr*) country="France" ;;
+        *)   country="Other" ;;
+    esac
+
+    local p_name=""
+    case "$proto" in
+        tcp443)   p_name="TCP 443" ;;
+        tcp80)    p_name="TCP 80" ;;
+        udp53)    p_name="UDP 53" ;;
+        udp25000) p_name="UDP 25k" ;;
+        *)        p_name="$proto" ;;
+    esac
+
+    echo "$country ($host) - $p_name"
+}
+
+# ==============================================================================
+# COMMAND HANDLERS
+# ==============================================================================
+
+function cmd_help() {
+    print_header "CLI VPN Manager - Help"
+    echo -e "  ${C_CYAN}sudo vpn${C_RESET}          Launch the interactive VPN selection menu."
+    echo -e "  ${C_CYAN}sudo vpn setup${C_RESET}    Initialize directories, fetch servers, and scrape credentials."
+    echo -e "  ${C_CYAN}sudo vpn status${C_RESET}   Check active connection, IP, and location."
+    echo -e "  ${C_CYAN}sudo vpn stop${C_RESET}     Safely disconnect and kill background VPN processes."
+    echo -e "  ${C_CYAN}sudo vpn help${C_RESET}     Show this help menu."
+    echo ""
+}
+
+function cmd_setup() {
+    print_header "VPN CLI Setup Initialization"
+    check_dependencies
+    
+    echo -e "\n${C_CYAN}📁 Creating directory structure at $VPN_DIR...${C_RESET}"
+    mkdir -p "$VPN_DIR"
+    
+    fetch_servers
+    echo ""
+    fetch_credentials
+    
+    echo -e "${C_BLUE}========================================================${C_RESET}"
+    echo -e "${C_GREEN}🎉 Setup complete! You can now run 'sudo vpn' to connect.${C_RESET}"
+}
+
+function cmd_stop() {
+    echo -e "${C_YELLOW}🛑 Stopping background OpenVPN processes...${C_RESET}"
+    killall openvpn openvpn2 2>/dev/null
+    if [ $? -eq 0 ]; then
+        rm -f "$ACTIVE_VPN_FILE"
+        echo -e "${C_GREEN}✅ VPN disconnected.${C_RESET}"
+    else
+        echo -e "${C_GRAY}⚠️  No VPN currently running.${C_RESET}"
+    fi
+}
+
+function cmd_status() {
+    echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
+    echo -e "${C_CYAN}${C_BOLD}  VPN Connection Status${C_RESET}"
+    echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
+    
+    if pgrep -x "openvpn" >/dev/null || pgrep -x "openvpn2" >/dev/null; then
+        echo -e "  ${C_BOLD}Status:${C_RESET}  ${C_GREEN}🟢 RUNNING${C_RESET}"
+        if [ -f "$ACTIVE_VPN_FILE" ]; then
+            echo -e "  ${C_BOLD}Profile:${C_RESET} ${C_CYAN}📁 $(cat "$ACTIVE_VPN_FILE")${C_RESET}"
+        fi
+    else
+        echo -e "  ${C_BOLD}Status:${C_RESET}  ${C_RED}🔴 DISCONNECTED${C_RESET}"
+    fi
+    
+    echo -e "\n${C_GRAY}🌍 Fetching network info...${C_RESET}"
+    
+    local ip=$(curl -s --max-time 5 ipinfo.io/ip)
+    local city=$(curl -s --max-time 5 ipinfo.io/city)
+    local country=$(curl -s --max-time 5 ipinfo.io/country)
+    local org=$(curl -s --max-time 5 ipinfo.io/org)
+    
+    if [ -n "$ip" ]; then
+        echo -e "  ${C_BOLD}📍 IP Address:${C_RESET}  $ip"
+        echo -e "  ${C_BOLD}🗺️  Location:${C_RESET}    $city, $country"
+        echo -e "  ${C_BOLD}🏢 ISP/Server:${C_RESET}  $org"
+    else
+        echo -e "${C_RED}❌ Error: Could not reach network API to determine location.${C_RESET}"
+    fi
+    echo ""
+}
+
+function cmd_launch() {
+    if [ ! -f "$INI_FILE" ]; then
+        echo -e "${C_RED}❌ Error: Configuration not found.${C_RESET}"
+        echo -e "${C_YELLOW}Please run 'sudo vpn setup' first to initialize the environment.${C_RESET}"
+        exit 1
+    fi
+
+    local current_date=$(date +%Y-%m-%d)
+    local last_fetch=$(cat "$DATE_FILE" 2>/dev/null)
+    if [ "$last_fetch" != "$current_date" ]; then
+        echo -e "${C_YELLOW}⏱️  Credentials expire daily. Fetching today's password...${C_RESET}"
+        fetch_credentials
+    fi
+
+    print_header "CLI VPN Launcher"
+    
+    # Print Protocol Explanation Guide
+    echo -e "${C_BOLD}Protocol Guide:${C_RESET}"
+    echo -e "  ${C_GRAY}• TCP 443   : HTTPS port (Best for bypassing firewalls)${C_RESET}"
+    echo -e "  ${C_GRAY}• TCP 80    : HTTP port (Alternative if 443 is blocked)${C_RESET}"
+    echo -e "  ${C_GRAY}• UDP 53    : DNS port (Good for restricted networks)${C_RESET}"
+    echo -e "  ${C_GRAY}• UDP 25k   : High port (Best speeds, may be blocked)${C_RESET}"
+    echo -e "${C_BLUE}--------------------------------------------------------${C_RESET}"
+
+    local vpn_list=()
+    while IFS= read -r line; do
+        local clean_name=$(echo "$line" | tr -d '[]' | xargs)
+        [ -n "$clean_name" ] && vpn_list+=("$clean_name")
+    done < <(grep -E '^\[.*\]$' "$INI_FILE" 2>/dev/null)
+
+    if [ ${#vpn_list[@]} -eq 0 ]; then
+        echo -e "${C_RED}❌ No valid VPN profiles found. Try running 'sudo vpn setup' again.${C_RESET}"
+        exit 1
+    fi
+
+    # Generate 2-Column Readable Server Grid
+    local total=${#vpn_list[@]}
+    local half=$(( (total + 1) / 2 ))
+    
+    for (( i=0; i<half; i++ )); do
+        local left_idx=$i
+        local right_idx=$((i + half))
+        
+        local left_num=$((left_idx + 1))
+        local left_name=$(format_vpn_name "${vpn_list[$left_idx]}")
+        
+        if [ $right_idx -lt $total ]; then
+            local right_num=$((right_idx + 1))
+            local right_name=$(format_vpn_name "${vpn_list[$right_idx]}")
+            printf "  ${C_CYAN}%2d.${C_RESET} %-26s  ${C_CYAN}%2d.${C_RESET} %-26s\n" "$left_num" "$left_name" "$right_num" "$right_name"
+        else
+            printf "  ${C_CYAN}%2d.${C_RESET} %-26s\n" "$left_num" "$left_name"
+        fi
+    done
+
+    echo -e "   ${C_RED}0.${C_RESET} Exit"
+    echo -e "${C_BLUE}========================================================${C_RESET}"
+
+    # Prompt user
+    local selection
+    local selected_vpn
+    local display_name
+    while true; do
+        echo -ne "${C_BOLD}🎯 Select a VPN to launch (0-${total}):${C_RESET} "
+        read selection
+        if [ "$selection" -eq 0 ] 2>/dev/null; then
+            echo -e "${C_GRAY}Goodbye!${C_RESET}"
+            exit 0
+        elif [ "$selection" -gt 0 ] 2>/dev/null && [ "$selection" -le "$total" ]; then
+            selected_vpn="${vpn_list[$((selection-1))]}"
+            display_name=$(format_vpn_name "$selected_vpn")
+            break
+        else
+            echo -e "${C_RED}❌ Invalid selection.${C_RESET}"
+        fi
+    done
+
+    # Extract paths
+    local config_path=$(awk -F '=' -v section="[$selected_vpn]" '$0==section{f=1;next} /^\[/{f=0} f && $1=="config"{print $2}' "$INI_FILE" | xargs)
+    local auth_path=$(awk -F '=' -v section="[$selected_vpn]" '$0==section{f=1;next} /^\[/{f=0} f && $1=="auth"{print $2}' "$INI_FILE" | xargs)
+
+    if [ ! -f "$config_path" ] || [ ! -f "$auth_path" ]; then
+        echo -e "${C_RED}❌ Error: Missing configuration or auth file for '$selected_vpn'.${C_RESET}"
+        exit 1
+    fi
+
+    # Kill existing instances safely before fetching base IP
+    killall openvpn openvpn2 2>/dev/null
+    sleep 1 # Wait for network to settle
+
+    # Fetch pre-VPN IP to compare against later
+    echo -e "\n${C_GRAY}Getting current IP address for verification...${C_RESET}"
+    local base_ip=$(curl -s --max-time 3 ipinfo.io/ip)
+
+    # Determine available binary
+    local ovpn_cmd="openvpn"
+    if ! command -v openvpn >/dev/null 2>&1 && command -v openvpn2 >/dev/null 2>&1; then
+        ovpn_cmd="openvpn2"
+    fi
+
+    # Launch daemon
+    "$ovpn_cmd" --config "$config_path" --auth-user-pass "$auth_path" --daemon
+    if [ $? -ne 0 ]; then
+        echo -e "${C_RED}❌ Error: Failed to start OpenVPN process.${C_RESET}"
+        exit 1
+    fi
+
+    # Loading Animation / Wait for connection
+    local timeout=45
+    local elapsed=0
+    local spin='-\|/'
+    local i=0
+    local connected=0
+
+    tput civis # Hide cursor
+    
+    while [ $elapsed -lt $timeout ]; do
+        # Verify the process didn't crash
+        if ! pgrep -x "openvpn" >/dev/null && ! pgrep -x "openvpn2" >/dev/null; then
+            printf "\r\033[K"
+            echo -e "${C_RED}❌ VPN process crashed or failed to connect. Check credentials or try another server.${C_RESET}"
+            tput cnorm
+            exit 1
+        fi
+
+        # Check if IP has changed (Only check every 3 seconds to avoid rate limits)
+        if (( elapsed % 3 == 0 )) && (( elapsed > 0 )); then
+            local current_ip=$(curl -s --max-time 3 ipinfo.io/ip)
+            if [ -n "$current_ip" ] && [ "$current_ip" != "$base_ip" ]; then
+                connected=1
+                break
+            fi
+        fi
+
+        printf "\r  ${C_CYAN}[%c]${C_RESET} Securing connection to %s... (%ds)" "${spin:i++%${#spin}:1}" "$display_name" "$elapsed"
+        sleep 1
+        elapsed=$((elapsed + 1))
+    done
+    
+    tput cnorm # Restore cursor
+    printf "\r\033[K" # Clear the spinner line
+
+    if [ $connected -eq 1 ]; then
+        echo "$display_name" > "$ACTIVE_VPN_FILE"
+        echo -e "${C_GREEN}✅ Successfully secured connection!${C_RESET}\n"
+        cmd_status
+    else
+        killall openvpn openvpn2 2>/dev/null
+        echo -e "${C_RED}❌ Connection timed out. The server might be unreachable or blocked on this network.${C_RESET}"
+        exit 1
+    fi
+}
+
+# ==============================================================================
+# ROUTER
+# ==============================================================================
+
+case "$1" in
+    setup)
+        cmd_setup
+        ;;
+    stop)
+        cmd_stop
+        ;;
+    status)
+        cmd_status
+        ;;
+    help|--help|-h)
+        cmd_help
+        ;;
+    *)
+        cmd_launch
+        ;;
+esac
