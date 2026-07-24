@@ -2,6 +2,7 @@
 require("conform").setup({
   -- Define the formatters for your languages
   formatters_by_ft = {
+    lua = { "stylua" },
     javascript = { "prettier" },
     typescript = { "prettier" },
     javascriptreact = { "prettier" },

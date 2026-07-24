@@ -1,14 +1,45 @@
 require("nvim-tree").setup({
-  sort = {
-    sorter = "case_sensitive",
-  },
-  view = {
-    width = 30,
-  },
-  renderer = {
-    group_empty = true,
-  },
-  filters = {
-    dotfiles = true,
-  },
+	view = {
+		signcolumn = "yes",
+		cursorline = false,
+	},
+	modified = {
+		enable = true,
+	},
+	renderer = {
+		indent_width = 3,
+		icons = {
+			show = {
+				hidden = true,
+			},
+			git_placement = "after",
+			bookmarks_placement = "after",
+			symlink_arrow = " -> ",
+			glyphs = {
+				folder = {
+					arrow_closed = " ",
+					arrow_open = " ",
+				},
+				default = "󱓻",
+				symlink = "󱓻",
+				bookmark = "",
+				modified = "",
+				hidden = "󱙝",
+				git = {
+					unstaged = "×",
+					staged = "",
+					unmerged = "󰧾",
+					untracked = "",
+					renamed = "",
+					deleted = "",
+					ignored = "∅",
+				},
+			},
+		},
+	},
+	filters = {
+		git_ignored = false,
+	},
+	hijack_cursor = true,
+	sync_root_with_cwd = true,
 })
