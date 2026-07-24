@@ -98,6 +98,7 @@ Plug 'stevearc/conform.nvim'
 Plug '3rd/image.nvim'
 Plug 'mfussenegger/nvim-jdtls'
 Plug 'kdheepak/lazygit.nvim'
+Plug 'folke/flash.nvim'
 Plug 'f-person/git-blame.nvim'
 Plug 'lewis6991/gitsigns.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
