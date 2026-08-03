@@ -12,7 +12,7 @@ require("nvim-tree").setup({
 			show = {
 				hidden = true,
 			},
-			git_placement = "after",
+			git_placement = "before",
 			bookmarks_placement = "after",
 			symlink_arrow = " -> ",
 			glyphs = {
