@@ -2,12 +2,14 @@ require("nvim-tree").setup({
 	view = {
 		signcolumn = "yes",
 		cursorline = false,
+    width = 30, -- or 'adaptive_size = true' in newer versions
 	},
 	modified = {
 		enable = true,
 	},
 	renderer = {
-		indent_width = 3,
+		indent_width = 1,
+    root_folder_label = ":t", -- show only the tail of the root folder
 		icons = {
 			show = {
 				hidden = true,
