@@ -101,6 +101,7 @@ Plug 'kdheepak/lazygit.nvim'
 Plug 'folke/flash.nvim'
 Plug 'f-person/git-blame.nvim'
 Plug 'lewis6991/gitsigns.nvim'
+Plug 'folke/todo-comments.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 Plug 'WhoIsSethDaniel/mason-tool-installer.nvim'
 Plug 'dart-lang/dart-vim-plugin'
