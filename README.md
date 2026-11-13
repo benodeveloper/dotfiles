@@ -27,7 +27,7 @@ Ensure you have `stow` installed on your system:
 Clone this repository into your home directory and use `stow` to create the symbolic links:
 
 ```bash
-git clone https://github.com/benodeveloper/.config.git ~/dotfiles
+git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
 # Note: make sure that you have backed up your config
