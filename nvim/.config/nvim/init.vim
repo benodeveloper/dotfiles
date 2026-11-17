@@ -108,6 +108,8 @@ Plug 'dart-lang/dart-vim-plugin'
 Plug 'nvim-lua/plenary.nvim'
 Plug 'stevearc/dressing.nvim'
 Plug 'nvim-flutter/flutter-tools.nvim'
+Plug 'olimorris/onedarkpro.nvim'
+Plug 'ibhagwan/fzf-lua'
 call plug#end()
 
 " Delete current buffer (keep window layout)
@@ -162,6 +164,9 @@ nnoremap <silent> <leader>je :JdtBytecode<CR>
 
 " setup mapping to call :LazyGit
 nnoremap <silent> <leader>gg :LazyGit<CR>
+
+nnoremap <silent> <leader>cs :FzfLua lsp_document_symbols<CR>
+nnoremap <silent> <leader>cS :FzfLua lsp_workspace_symbols<CR>
 
 " Clean search (ignores hidden/.gitignore)
 nnoremap <leader>/ :Files<CR>
@@ -222,8 +227,55 @@ nnoremap <silent> <leader>f :lua require("conform").format({ async = true, lsp_f
 
 
 " Colorscheme and transparency
-colorscheme kanagawa
-highlight Normal guibg=NONE ctermbg=NONE
-highlight NonText guibg=NONE ctermbg=NONE
+" colorscheme kanagawa
+colorscheme onedark
+"highlight Normal guibg=NONE ctermbg=NONE
+"highlight NonText guibg=NONE ctermbg=NONE
+
+" colorscheme Iosvkem
+" colorscheme apprentice
+
+"highlight Normal guibg=NONE ctermbg=NONE
+"highlight NormalNC guibg=NONE ctermbg=NONE
+"highlight NonText guibg=NONE ctermbg=NONE
+"highlight SignColumn guibg=NONE ctermbg=NONE
+"highlight EndOfBuffer guibg=NONE ctermbg=NONE
+"highlight LineNr guibg=NONE ctermbg=NONE
+"highlight CursorLineNr guibg=NONE ctermbg=NONE
+"highlight FoldColumn guibg=NONE ctermbg=NONE
+"highlight Folded guibg=NONE ctermbg=NONE
+"highlight StatusLine guibg=NONE ctermbg=NONE
+"highlight StatusLineNC guibg=NONE ctermbg=NONE
+"highlight TabLine guibg=NONE ctermbg=NONE
+"highlight TabLineFill guibg=NONE ctermbg=NONE
+"highlight TabLineSel guibg=NONE ctermbg=NONE
+"highlight VertSplit guibg=NONE ctermbg=NONE
+"highlight WinSeparator guibg=NONE ctermbg=NONE
+"
+"" Floating windows / popups
+"highlight NormalFloat guibg=NONE ctermbg=NONE
+"highlight FloatBorder guibg=NONE ctermbg=NONE
+"
+"" Completion menu
+"highlight Pmenu guibg=NONE ctermbg=NONE
+"highlight PmenuSel guibg=NONE ctermbg=NONE
+"highlight PmenuSbar guibg=NONE ctermbg=NONE
+"highlight PmenuThumb guibg=NONE ctermbg=NONE
+"
+"" Messages / command area
+"highlight MsgArea guibg=NONE ctermbg=NONE
+"highlight MsgSeparator guibg=NONE ctermbg=NONE
+"
+"" Search / selection
+"highlight Visual guibg=NONE ctermbg=NONE
+"highlight Search guibg=NONE ctermbg=NONE
+"highlight IncSearch guibg=NONE ctermbg=NONE
+"
+"" Diff
+"highlight DiffAdd guibg=NONE ctermbg=NONE
+"highlight DiffChange guibg=NONE ctermbg=NONE
+"highlight DiffDelete guibg=NONE ctermbg=NONE
+"highlight DiffText guibg=NONE ctermbg=NONE
+
 
 lua require('plugins')
