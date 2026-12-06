@@ -77,8 +77,35 @@ few seconds after startup (`:Mason` to check progress).
 | Spring Boot / Java        | jdtls (+ Lombok), Spring Boot LS       | google-java-format         | nvim-jdtls refactorings, `<leader>j…`     |
 | Rust                      | rust-analyzer (rustaceanvim, clippy)   | rustfmt                    | crates.nvim in `Cargo.toml`               |
 | Python                    | basedpyright (uses `.venv`), ruff      | ruff                       |                                           |
-| HTML / CSS / JSON / Lua   | html, cssls, jsonls, lua_ls            | prettierd, stylua          |                                           |
+| HTML / CSS / Lua          | html, cssls, lua_ls                    | prettierd, stylua          |                                           |
+| JSON / YAML / TOML        | jsonls, yamlls, taplo                  | prettierd, taplo           | schemastore.org validation (see below)    |
 | Flutter / Dart, C / C++   | flutter-tools, clangd                  | dart format, clang-format  |                                           |
+
+### Config file validation
+
+`package.json`, `composer.json`, `tsconfig.json`, `.eslintrc`, `docker-compose.yml`, GitHub
+Actions, `Cargo.toml` and hundreds of other config files get completion and validation from
+[SchemaStore](https://www.schemastore.org) (via SchemaStore.nvim).
+
+### Debugging
+
+[nvim-dap](https://github.com/mfussenegger/nvim-dap) with a UI that opens automatically. It loads
+on the first debug key, and a project's `.vscode/launch.json` is read too.
+
+| Stack               | How                                                                          |
+| ------------------- | ---------------------------------------------------------------------------- |
+| Java / Spring Boot  | `F5` lists every main class (incl. `@SpringBootApplication`); `<leader>jt/jT` debug tests |
+| Rust                | `:RustLsp debuggables` (codelldb)                                            |
+| Python              | `F5` → "file"; uses the project's `.venv`; `<leader>Dt` debugs a test method |
+| PHP / Laravel       | `F5` → "Listen for Xdebug" (port 9003), then load the page. Needs Xdebug (below) |
+| JS / TS / Next.js   | `F5` → launch current file, `npm run dev`, or attach to `node --inspect`     |
+
+Xdebug setup for PHP (Arch shown):
+
+```bash
+sudo pacman -S xdebug
+printf 'zend_extension=xdebug\nxdebug.mode=debug\nxdebug.start_with_request=yes\n' | sudo tee /etc/php/conf.d/xdebug.ini
+```
 
 ### Large files
 
@@ -123,7 +150,8 @@ To add a plugin, drop a spec in `lua/plugins/` and give it a lazy-loading trigge
 | PHP + Composer           | Laravel, pint                            | `php composer`            | `php-cli composer`              | `php composer`                  |
 | Java 21+                 | jdtls, Spring Boot LS                    | `jdk-openjdk`             | `openjdk-21-jdk`                | `openjdk`                       |
 | Rust (rustup)            | rust-analyzer, clippy, rustfmt           | `rustup` + `rustup component add rust-analyzer` | same          | same                            |
-| Python 3                 | basedpyright, ruff                       | `python`                  | `python3 python3-venv`          | `python`                        |
+| Python 3                 | basedpyright, ruff, debugpy              | `python`                  | `python3 python3-venv`          | `python`                        |
+| Xdebug *(PHP debugging)* | PHP debugging                            | `xdebug`                  | `php-xdebug`                    | `pecl install xdebug`           |
 | ImageMagick              | image viewing                            | `imagemagick librsvg`     | `imagemagick librsvg2-bin`      | `imagemagick`                   |
 | ueberzugpp *(Alacritty)* | image viewing outside Kitty/Ghostty      | `ueberzugpp`              | `ueberzugpp`                    | -                               |
 | lazygit *(optional)*     | `<leader>gg`                             | `lazygit`                 | `lazygit`                       | `lazygit`                       |
@@ -171,6 +199,13 @@ Leader is `Space`.
 | `<leader>la/lr/lt/lm`  | Laravel: artisan picker, routes, tinker, migrate |
 | `<leader>jc/jw/je`     | jdtls: update config, wipe data, bytecode   |
 | `<leader>jo/jv/jm`     | Java: organize imports, extract variable / method |
+| `<leader>jt/jT`        | Java: debug nearest test / test class       |
+| `F5` / `S-F5`          | Debug: start or continue / stop             |
+| `F9`                   | Debug: toggle breakpoint                    |
+| `F10` `F11` `F12`      | Debug: step over / into / out               |
+| `<leader>DB`           | Debug: conditional breakpoint               |
+| `<leader>Dc/Dl/Dr`     | Debug: run to cursor / run last / REPL      |
+| `<leader>Du/De`        | Debug: toggle UI / evaluate expression      |
 
 Completion ([blink.cmp](https://github.com/Saghen/blink.cmp)): `Enter` accepts, `C-Space` opens,
 `C-e` closes, `C-b`/`C-f` scroll docs.
