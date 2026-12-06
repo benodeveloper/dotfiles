@@ -7,7 +7,7 @@ It is used on **Arch Linux**, **Ubuntu/WSL** and **macOS**.
 
 | Package     | What it configures                                         | Target                     |
 | ----------- | ---------------------------------------------------------- | -------------------------- |
-| `nvim`      | Neovim: LSP, Treesitter, nvim-cmp, fzf-lua, nvim-tree, ... | `~/.config/nvim`           |
+| `nvim`      | Neovim: lazy-loaded LSP, Treesitter, blink.cmp, fzf-lua    | `~/.config/nvim`           |
 | `fish`      | Fish shell: abbreviations, functions, theme, plugins       | `~/.config/fish`           |
 | `tmux`      | tmux with Vim-style keys                                   | `~/.tmux.conf`             |
 | `ghostty`   | Ghostty terminal + themes                                  | `~/.config/ghostty`        |
@@ -54,71 +54,126 @@ It is sourced at the end of `config.fish`, so it can override anything.
 
 ## Neovim
 
-Requires **Neovim 0.11+**. Plugins are managed with **[vim-plug](https://github.com/junegunn/vim-plug)**,
-which installs itself together with all plugins the first time Neovim starts.
-Language servers and formatters are installed automatically through Mason.
+Requires **Neovim 0.11+** (tested on 0.12). Plugins are managed with
+**[lazy.nvim](https://github.com/folke/lazy.nvim)**, which installs itself and all plugins the
+first time Neovim starts. Language servers and formatters are installed automatically by Mason a
+few seconds after startup (`:Mason` to check progress).
 
-Layout:
+### Lightweight by design
+
+- Startup loads only the colorscheme, Treesitter and the big-file guard (~45 ms).
+- Everything else loads on demand: on a key press, a command, opening a file of a given type
+  or entering insert mode.
+- Language servers only start for matching filetypes **inside a matching project**:
+  `tailwindcss` only in Tailwind projects, `laravel_ls` only next to `artisan`, `eslint` only
+  with an ESLint config.
+- Stack-specific plugins are only loaded for that stack (`lua/util/project.lua` detects it from
+  the directory Neovim is started in):
+
+| Stack                     | Language servers                       | Formatter                  | Extras                                    |
+| ------------------------- | -------------------------------------- | -------------------------- | ----------------------------------------- |
+| Laravel / PHP / Blade     | intelephense, laravel_ls, emmet        | pint, blade-formatter      | `:Artisan` picker, `<leader>l…` keymaps   |
+| TypeScript / React / Next | vtsls, eslint, tailwindcss, emmet      | prettierd                  |                                           |
+| Spring Boot / Java        | jdtls (+ Lombok), Spring Boot LS       | google-java-format         | nvim-jdtls refactorings, `<leader>j…`     |
+| Rust                      | rust-analyzer (rustaceanvim, clippy)   | rustfmt                    | crates.nvim in `Cargo.toml`               |
+| Python                    | basedpyright (uses `.venv`), ruff      | ruff                       |                                           |
+| HTML / CSS / JSON / Lua   | html, cssls, jsonls, lua_ls            | prettierd, stylua          |                                           |
+| Flutter / Dart, C / C++   | flutter-tools, clangd                  | dart format, clang-format  |                                           |
+
+### Large files
+
+Files over 1.5 MB, or with very long lines (minified JS/JSON), open in a plain **bigfile** mode
+(no Treesitter, LSP, matchparen or folding) via
+[snacks.nvim](https://github.com/folke/snacks.nvim), so they open instantly.
+
+### Images
+
+Opening an image shows it in the buffer, and images in Markdown are rendered inline
+([image.nvim](https://github.com/3rd/image.nvim)). Any format ImageMagick reads works: png,
+jpg, gif, webp, avif, heic, jxl, svg, bmp, ico, tiff.
+
+- Kitty, Ghostty and WezTerm use the Kitty graphics protocol (works in tmux, passthrough is enabled).
+- Other terminals (e.g. Alacritty) use [ueberzugpp](https://github.com/jstkdng/ueberzugpp) (X11/Wayland).
+
+### Layout
 
 ```
 nvim/.config/nvim/
-├── init.vim             options, plugin list, keymaps, colorscheme
-└── lua/plugins/         one file per plugin, all loaded by plugins/init.lua
+├── init.lua
+├── lazy-lock.json          pinned plugin versions
+└── lua/
+    ├── config/             options, keymaps, autocmds, lazy.nvim bootstrap
+    ├── util/               project/stack detection, Laravel helpers
+    └── plugins/            one spec per area (ui, editor, git, lsp, format, ...)
+        └── lang/           stack-specific plugins (java, rust, flutter)
 ```
 
-To configure a new plugin, add a `Plug '...'` line in `init.vim` and a file in `lua/plugins/`.
+To add a plugin, drop a spec in `lua/plugins/` and give it a lazy-loading trigger
+(`event`, `ft`, `cmd` or `keys`).
 
 ### Dependencies
 
-| Tool                         | Needed for                        | Arch                    | Ubuntu / Debian            | macOS                     |
-| ---------------------------- | --------------------------------- | ----------------------- | -------------------------- | ------------------------- |
-| git, curl                    | vim-plug, Mason                   | `git curl`              | `git curl`                 | `git curl`                |
-| C compiler                   | Treesitter parsers                | `base-devel`            | `build-essential`          | `xcode-select --install`  |
-| tree-sitter CLI              | Treesitter parsers                | `tree-sitter-cli`       | `cargo install tree-sitter-cli` | `tree-sitter`        |
-| fzf, ripgrep, fd             | fzf / fzf-lua search              | `fzf ripgrep fd`        | `fzf ripgrep fd-find`      | `fzf ripgrep fd`          |
-| Node.js                      | ts_ls, tailwindcss, intelephense  | `nodejs npm`            | `nodejs npm`               | `node`                    |
-| Java 21+                     | jdtls                             | `jdk-openjdk`           | `openjdk-21-jdk`           | `openjdk`                 |
-| lazygit *(optional)*         | `<leader>gg`                      | `lazygit`               | `lazygit`                  | `lazygit`                 |
-| ueberzugpp *(optional)*      | inline images (image.nvim)        | `ueberzugpp`            | -                          | -                         |
-| Nerd Font                    | icons                             | `ttf-jetbrains-mono-nerd` | from nerdfonts.com       | `font-jetbrains-mono-nerd-font` |
+| Tool                     | Needed for                               | Arch                      | Ubuntu / Debian                 | macOS                           |
+| ------------------------ | ---------------------------------------- | ------------------------- | ------------------------------- | ------------------------------- |
+| git, curl, unzip         | lazy.nvim, Mason, blink.cmp              | `git curl unzip`          | `git curl unzip`                | `git curl`                      |
+| C compiler               | Treesitter parsers                       | `base-devel`              | `build-essential`               | `xcode-select --install`        |
+| tree-sitter CLI          | Treesitter parsers                       | `tree-sitter-cli`         | `cargo install tree-sitter-cli` | `tree-sitter`                   |
+| fzf, ripgrep, fd         | fzf-lua search                           | `fzf ripgrep fd`          | `fzf ripgrep fd-find`           | `fzf ripgrep fd`                |
+| Node.js + npm            | TS, Tailwind, HTML/CSS, Blade tooling    | `nodejs npm`              | `nodejs npm`                    | `node`                          |
+| PHP + Composer           | Laravel, pint                            | `php composer`            | `php-cli composer`              | `php composer`                  |
+| Java 21+                 | jdtls, Spring Boot LS                    | `jdk-openjdk`             | `openjdk-21-jdk`                | `openjdk`                       |
+| Rust (rustup)            | rust-analyzer, clippy, rustfmt           | `rustup` + `rustup component add rust-analyzer` | same          | same                            |
+| Python 3                 | basedpyright, ruff                       | `python`                  | `python3 python3-venv`          | `python`                        |
+| ImageMagick              | image viewing                            | `imagemagick librsvg`     | `imagemagick librsvg2-bin`      | `imagemagick`                   |
+| ueberzugpp *(Alacritty)* | image viewing outside Kitty/Ghostty      | `ueberzugpp`              | `ueberzugpp`                    | -                               |
+| lazygit *(optional)*     | `<leader>gg`                             | `lazygit`                 | `lazygit`                       | `lazygit`                       |
+| Nerd Font                | icons                                    | `ttf-jetbrains-mono-nerd` | from nerdfonts.com              | `font-jetbrains-mono-nerd-font` |
 
 On Ubuntu `fd` is installed as `fdfind`: `ln -sf "$(which fdfind)" ~/.local/bin/fd`.
-
-For Lombok support in Java, put the jar at `~/.local/share/java/lombok.jar`.
 
 ### Updating
 
 ```vim
-:PlugUpdate        " update plugins
-:PlugClean         " remove plugins no longer listed
-:TSUpdate          " update Treesitter parsers
-:Mason             " manage language servers / formatters
+:Lazy sync           " update plugins (then commit lazy-lock.json)
+:MasonToolsUpdate    " update language servers / formatters
+:TSUpdate            " update Treesitter parsers
+:checkhealth         " diagnose problems
 ```
 
 ### Keymaps
 
 Leader is `Space`.
 
-| Keys                   | Action                                    |
-| ---------------------- | ----------------------------------------- |
-| `<leader>/`            | Find files (respects `.gitignore`)        |
-| `<leader>a`            | Find all files (hidden + ignored)         |
-| `<leader>,`            | Live grep (ripgrep)                       |
-| `<leader><leader>`     | Buffers                                   |
-| `<leader>e`            | Toggle file tree                          |
-| `<leader>f`            | Format file (conform.nvim)                |
-| `<leader>gg`           | LazyGit                                   |
-| `<leader>cs` / `cS`    | Document / workspace symbols              |
-| `gd` `gD` `gr` `K`     | Definition, declaration, references, hover |
-| `<leader>ca`           | Code action                               |
-| `<leader>d`, `[d` `]d` | Show / previous / next diagnostic         |
-| `Tab` / `S-Tab`        | Next / previous buffer                    |
-| `<leader>q`            | Close buffer, keep split                  |
-| `<leader>bo`           | Close all other buffers                   |
-| `<leader>\|` / `-`     | Vertical / horizontal split               |
-| `C-h/j/k/l`            | Move between windows                      |
-| `s` / `S`              | Flash jump / Flash Treesitter             |
-| `<leader>jc/jw/je`     | jdtls: update config / wipe data / bytecode |
+| Keys                   | Action                                      |
+| ---------------------- | ------------------------------------------- |
+| `<leader>/`            | Find files (respects `.gitignore`)          |
+| `<leader>a`            | Find all files (hidden + ignored)           |
+| `<leader>F`            | Find files in another directory             |
+| `<leader>,`            | Live grep                                   |
+| `<leader>sw`           | Grep word under cursor                      |
+| `<leader>sr`           | Resume last search                          |
+| `<leader>st`           | Search TODO comments                        |
+| `<leader><leader>`     | Buffers                                     |
+| `<leader>e`            | Toggle file tree                            |
+| `<leader>f`            | Format file / selection                     |
+| `<leader>gg`           | LazyGit                                     |
+| `]h` `[h` `<leader>hp` | Next / previous / preview git hunk          |
+| `gd` `gD` `gr` `K`     | Definition, declaration, references, hover  |
+| `<leader>ca` `cr`      | Code action, rename                         |
+| `<leader>cs` / `cS`    | Document / workspace symbols                |
+| `<leader>d`, `[d` `]d` | Show / previous / next diagnostic           |
+| `Tab` / `S-Tab`        | Next / previous buffer                      |
+| `<leader>q`            | Close buffer, keep split                    |
+| `<leader>bo`           | Close all other buffers                     |
+| `<leader>\|` / `-`     | Vertical / horizontal split                 |
+| `C-h/j/k/l`            | Move between windows                        |
+| `s` / `S`              | Flash jump / Flash Treesitter               |
+| `<leader>la/lr/lt/lm`  | Laravel: artisan picker, routes, tinker, migrate |
+| `<leader>jc/jw/je`     | jdtls: update config, wipe data, bytecode   |
+| `<leader>jo/jv/jm`     | Java: organize imports, extract variable / method |
+
+Completion ([blink.cmp](https://github.com/Saghen/blink.cmp)): `Enter` accepts, `C-Space` opens,
+`C-e` closes, `C-b`/`C-f` scroll docs.
 
 ---
 
@@ -161,6 +216,7 @@ Variables marked in the table are set in `config.local.fish` (see the example fi
 | copy mode `v`, `y` | Select / copy to clipboard     |
 
 Mouse support is on. Copying uses `wl-copy`, `xclip`, `pbcopy` or `clip.exe`, whichever exists.
+Image passthrough is enabled so Neovim can show images inside tmux.
 
 ---
 
@@ -173,7 +229,8 @@ sudo install -m 755 scripts/make-vhost scripts/vpn /usr/local/bin/
 ```
 
 - **`make-vhost`**: interactively creates an Apache virtual host (with optional PHP-FPM)
-  and adds it to `/etc/hosts`. Supports MacPorts, Homebrew and apt. Run with `sudo`.
+  and adds it to `/etc/hosts`. Supports Arch (pacman/httpd), Debian/Ubuntu (apt),
+  Homebrew and MacPorts. Run with `sudo`.
 - **`vpn`**: connects to free VPNBook OpenVPN servers, fetching the daily credentials.
   Keeps its profiles in `/etc/vpn`. Requires `openvpn`, `curl` and `perl`.
 
