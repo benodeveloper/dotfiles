@@ -46,10 +46,11 @@ config.window_decorations = "RESIZE" -- Minimalist look
 -- ==========================================================
 -- PERFORMANCE & INPUT (Optimized for Neovim)
 -- ==========================================================
--- This ensures Ctrl + / works for your Snacks Terminal toggle
 config.use_dead_keys = false
 config.scrollback_lines = 5000
-config.default_prog = { "powershell.exe" }
+if wezterm.target_triple:find("windows") then
+  config.default_prog = { "powershell.exe" }
+end
 config.default_cursor_style = "BlinkingBar"
 
 -- config.foreground_text_hsb = {
@@ -60,7 +61,7 @@ config.default_cursor_style = "BlinkingBar"
 
 -- config.background = {
 -- 	{
--- 		source = { File = { path = "C:/Users/listo/OneDrive/Pictures/wezterm-bg.jpg" } },
+-- 		source = { File = { path = wezterm.home_dir .. "/Pictures/wezterm-bg.jpg" } },
 -- 		opacity = 1,
 -- 		width = "100%",
 -- 		hsb = { brightness = 0.013 },
@@ -71,7 +72,7 @@ config.default_cursor_style = "BlinkingBar"
 -- KEYBINDINGS
 -- ==========================================================
 config.keys = {
-  -- Make Option/Alt work properly for Neovim keymaps
+  -- Pass Ctrl+/ through to Neovim
   {
     key = "/",
     mods = "CTRL",
