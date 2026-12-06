@@ -28,6 +28,7 @@ return {
 				html = web,
 				markdown = web,
 				yaml = web,
+				toml = { "taplo" },
 				php = { "pint" },
 				blade = { "blade-formatter" },
 				java = { "google-java-format" },

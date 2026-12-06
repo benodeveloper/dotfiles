@@ -16,6 +16,10 @@ local servers = {
 	"cssls",
 	"jsonls",
 	"emmet_language_server",
+	-- Config files (JSON/YAML/TOML schemas: package.json, composer.json,
+	-- tsconfig, docker-compose, GitHub Actions, Cargo.toml, ...)
+	"yamlls",
+	"taplo",
 	-- Python
 	"basedpyright",
 	"ruff",
@@ -41,6 +45,15 @@ local mason_packages = {
 	"clangd",
 	"jdtls",
 	"vscode-spring-boot-tools",
+	"yaml-language-server",
+	"taplo",
+	-- Debug adapters (see plugins/debug.lua)
+	"java-debug-adapter",
+	"java-test",
+	"codelldb",
+	"debugpy",
+	"php-debug-adapter",
+	"js-debug-adapter",
 	-- Formatters
 	"stylua",
 	"prettierd",
@@ -73,10 +86,12 @@ return {
 		},
 	},
 
+	{ "b0o/SchemaStore.nvim", version = false },
+
 	{
 		"neovim/nvim-lspconfig",
 		event = { "BufReadPre", "BufNewFile" },
-		dependencies = { "saghen/blink.cmp" },
+		dependencies = { "saghen/blink.cmp", "b0o/SchemaStore.nvim" },
 		config = function()
 			vim.diagnostic.config({
 				signs = {
@@ -112,6 +127,24 @@ return {
 				settings = {
 					intelephense = {
 						files = { maxSize = 5000000 }, -- index big vendor files too
+					},
+				},
+			})
+
+			-- JSON / YAML validation and completion from schemastore.org
+			vim.lsp.config("jsonls", {
+				settings = {
+					json = {
+						schemas = require("schemastore").json.schemas(),
+						validate = { enable = true },
+					},
+				},
+			})
+			vim.lsp.config("yamlls", {
+				settings = {
+					yaml = {
+						schemaStore = { enable = false, url = "" }, -- use SchemaStore.nvim instead
+						schemas = require("schemastore").yaml.schemas(),
 					},
 				},
 			})

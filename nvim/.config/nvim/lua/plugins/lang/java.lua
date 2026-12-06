@@ -14,7 +14,14 @@ local function start_jdtls()
 		.. "-"
 		.. vim.fn.sha256(root):sub(1, 8)
 
-	local bundles = {}
+	-- Debugging and test running (java-debug-adapter / java-test from Mason)
+	local bundles = vim.fn.glob(mason .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", true, true)
+	for _, jar in ipairs(vim.fn.glob(mason .. "/java-test/extension/server/*.jar", true, true)) do
+		local name = vim.fs.basename(jar)
+		if name ~= "com.microsoft.java.test.runner-jar-with-dependencies.jar" and name ~= "jacocoagent.jar" then
+			table.insert(bundles, jar)
+		end
+	end
 	if is_spring() then
 		local ok, spring = pcall(require, "spring_boot")
 		if ok then
@@ -32,6 +39,11 @@ local function start_jdtls()
 		root_dir = root,
 		capabilities = require("blink.cmp").get_lsp_capabilities(),
 		init_options = { bundles = bundles },
+		on_attach = function()
+			-- Debug configs for every main class (incl. @SpringBootApplication)
+			require("jdtls").setup_dap({ hotcodereplace = "auto" })
+			require("jdtls.dap").setup_dap_main_class_configs()
+		end,
 		settings = {
 			java = {
 				configuration = { updateBuildConfiguration = "interactive" },
@@ -57,6 +69,8 @@ return {
 			{ "<leader>jo", function() require("jdtls").organize_imports() end, ft = "java", desc = "Organize imports" },
 			{ "<leader>jv", function() require("jdtls").extract_variable() end, ft = "java", desc = "Extract variable" },
 			{ "<leader>jm", function() require("jdtls").extract_method(true) end, mode = "x", ft = "java", desc = "Extract method" },
+			{ "<leader>jt", function() require("jdtls").test_nearest_method() end, ft = "java", desc = "Debug nearest test" },
+			{ "<leader>jT", function() require("jdtls").test_class() end, ft = "java", desc = "Debug test class" },
 		},
 		config = function()
 			vim.api.nvim_create_autocmd("FileType", {

@@ -14,7 +14,7 @@ return {
 	{
 		"folke/snacks.nvim",
 		lazy = false,
-		priority = 900,
+		priority = 1000,
 		opts = {
 			bigfile = { enabled = true, size = 1.5 * 1024 * 1024, line_length = 1000 },
 		},
