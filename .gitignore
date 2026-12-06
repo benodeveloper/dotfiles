@@ -1,8 +1,10 @@
+# OS / editor junk
+.DS_Store
 .netrwhist
 undo/
 backups/
 
-fish/fish_history
-
-.DS_Store
-fish/.config/fish/variables
+# Fish runtime state (see also fish/.config/fish/.gitignore)
+fish/.config/fish/fish_variables
+fish/.config/fish/fish_history
+fish/.config/fish/config.local.fish

@@ -1,30 +1,25 @@
-# Key Bindings
+# Key bindings
 function fish_user_key_bindings
     bind \cy accept-autosuggestion
 end
 
 set -gx NVM_DIR $HOME/.nvm
 
+# pnpm
+set -gx PNPM_HOME $HOME/.local/share/pnpm
+test -d $PNPM_HOME; and fish_add_path $PNPM_HOME/bin
 
-direnv hook fish | source
+# Optional tool directories (only added when present)
+for dir in $HOME/.local/bin $HOME/.opencode/bin $HOME/.kilo/bin
+    test -d $dir; and fish_add_path $dir
+end
 
-# fnm env --use-on-cd | source
+if status is-interactive
+    type -q direnv; and direnv hook fish | source
+    type -q fzf; and fzf --fish 2>/dev/null | source
+end
 
-# Load local overrides if present
+# Load machine-specific overrides last (see config.local.fish.example)
 if test -f ~/.config/fish/config.local.fish
     source ~/.config/fish/config.local.fish
 end
-
-
-# opencode
-fish_add_path /home/bend/.opencode/bin
-
-# kilo
-fish_add_path /home/bend/.kilo/bin
-
-# pnpm
-set -gx PNPM_HOME '/home/bend/.local/share/pnpm'
-if test "$PATH[1]" != "$PNPM_HOME/bin"
-  set -gx PATH "$PNPM_HOME/bin" $PATH
-end
-# pnpm end

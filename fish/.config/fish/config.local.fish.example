@@ -1,0 +1,21 @@
+# Machine-specific settings.
+# Copy to config.local.fish (ignored by git) and adjust:
+#   cp config.local.fish.example config.local.fish
+
+# Android SDK
+# set -gx ANDROID_SDK_ROOT $HOME/Android/Sdk
+# alias emulator="$ANDROID_SDK_ROOT/emulator/emulator"
+# fish_add_path $ANDROID_SDK_ROOT/emulator $ANDROID_SDK_ROOT/cmdline-tools/latest/bin
+
+# Piper voice models used by `say` / `de_say`
+# https://github.com/rhasspy/piper/blob/master/VOICES.md
+# set -gx PIPER_MODEL_EN ~/.local/share/piper/en_US-lessac-medium.onnx
+# set -gx PIPER_MODEL_DE ~/.local/share/piper/de_DE-thorsten-medium.onnx
+
+# Location used by `pray` (method: https://aladhan.com/calculation-methods)
+# set -gx PRAY_CITY London
+# set -gx PRAY_COUNTRY GB
+# set -gx PRAY_METHOD 3
+
+# Extra paths
+# fish_add_path $HOME/flutter/bin
