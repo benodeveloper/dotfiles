@@ -1,313 +1,188 @@
 # .dotfiles
 
-My personal development environment configuration, managed with **GNU Stow**. This repository allows me to keep my development environment consistent across **Ubuntu/WSL** and **macOS**.
+My personal development environment, managed with **[GNU Stow](https://www.gnu.org/software/stow/)**.
+It is used on **Arch Linux**, **Ubuntu/WSL** and **macOS**.
 
-## ✨ Included Configurations
+## Contents
 
-| Application | Description | Configuration |
-| ------------ | ----------- | ------------- |
-| **Neovim** | Modern editor with LSP, Treesitter, completion, and custom keymaps | Lua |
-| **Fish** | Interactive shell with aliases, functions, and prompt customization | Fish |
-| **tmux** | Terminal multiplexer with Vim-style navigation | tmux.conf |
-| **WezTerm** | GPU-accelerated cross-platform terminal | Lua |
+| Package     | What it configures                                         | Target                     |
+| ----------- | ---------------------------------------------------------- | -------------------------- |
+| `nvim`      | Neovim: LSP, Treesitter, nvim-cmp, fzf-lua, nvim-tree, ... | `~/.config/nvim`           |
+| `fish`      | Fish shell: abbreviations, functions, theme, plugins       | `~/.config/fish`           |
+| `tmux`      | tmux with Vim-style keys                                   | `~/.tmux.conf`             |
+| `ghostty`   | Ghostty terminal + themes                                  | `~/.config/ghostty`        |
+| `alacritty` | Alacritty terminal                                         | `~/.config/alacritty`      |
+| `wezterm`   | WezTerm terminal                                           | `~/.wezterm.lua`           |
+| `scripts/`  | Stand-alone helper scripts (not a stow package)            | anywhere on your `$PATH`   |
 
----
-
-# 🚀 Installation
-
-## 1. Install GNU Stow
-
-### Ubuntu / Debian / WSL
+## Installation
 
 ```bash
-sudo apt update
-sudo apt install stow
-```
+# 1. Install stow and git
+sudo pacman -S stow git        # Arch
+sudo apt install stow git      # Ubuntu / Debian / WSL
+brew install stow git          # macOS
 
-### macOS
-
-```bash
-brew install stow
-```
-
----
-
-## 2. Clone the repository
-
-```bash
+# 2. Clone
 git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+
+# 3. Link the packages you want (back up existing configs first)
+stow nvim fish tmux ghostty
 ```
+
+`stow -D <package>` removes the links again. Use `stow -n -v <package>` to preview.
+
+## Local, machine-specific settings
+
+Anything tied to one machine stays out of git:
+
+| File                                  | Purpose                                                    |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `~/.config/fish/config.local.fish`    | Paths, SDKs, secrets and variables for this machine        |
+| `~/.config/fish/fish_variables`       | Fish universal variables (`fish_user_paths`, ...)          |
+
+Start from the template:
+
+```bash
+cp ~/.config/fish/config.local.fish.example ~/.config/fish/config.local.fish
+```
+
+It is sourced at the end of `config.fish`, so it can override anything.
 
 ---
-
-## 3. Create symbolic links
-
-> **Note:** Back up your existing configuration before creating the symlinks.
-
-```bash
-stow nvim
-stow fish
-stow tmux
-stow wezterm
-```
-
----
-
-# 📦 Neovim
-
-## Install vim-plug
-
-This configuration uses **vim-plug** as the plugin manager.
-
-```bash
-curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
-    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-```
-
-Open Neovim and install the plugins:
-
-```vim
-:PlugInstall
-```
-
----
-
-## Dependencies
-
-Some plugins require external tools for their full functionality.
-
-### Required
-
-#### Git
-
-Required to clone this repository and install/update plugins.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install git
-```
-
-macOS:
-
-```bash
-brew install git
-```
-
----
-
-#### curl
-
-Required by `blink.cmp`.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install curl
-```
-
-macOS:
-
-```bash
-brew install curl
-```
-
----
-
-#### Tree-sitter CLI
-
-Required by **nvim-treesitter** to install and update language parsers.
-
-Install using Cargo (recommended):
-
-```bash
-cargo install tree-sitter-cli
-```
-
-Verify the installation:
-
-```bash
-tree-sitter --version
-```
-
-> **Note:** `tree-sitter-cli` is not managed by Mason and must be installed separately.
-
----
-
-#### C Compiler
-
-Required to build Treesitter parsers.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install build-essential
-```
-
-macOS:
-
-```bash
-xcode-select --install
-```
-
----
-
-## Optional
-
-### Nerd Font (v3.0 or newer)
-
-Recommended for displaying icons correctly throughout Neovim and your terminal.
-
-Some popular choices:
-
-- JetBrainsMono Nerd Font
-- FiraCode Nerd Font
-- Hack Nerd Font
-- MesloLGS Nerd Font
-
----
-
-### LazyGit
-
-A fast terminal UI for Git.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install lazygit
-```
-
-macOS:
-
-```bash
-brew install lazygit
-```
-
----
-
-### fzf-lua Dependencies
-
-For the best experience with `fzf-lua`, install the following:
-
-#### fzf
-
-Version **0.25.1** or newer.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install fzf
-```
-
-macOS:
-
-```bash
-brew install fzf
-```
-
----
-
-#### ripgrep
-
-Used for project-wide text searching.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install ripgrep
-```
-
-macOS:
-
-```bash
-brew install ripgrep
-```
-
----
-
-#### fd
-
-Used for fast file searching.
-
-Ubuntu / Debian:
-
-```bash
-sudo apt install fd-find
-```
-
-On Ubuntu/Debian, the executable is installed as `fdfind`. If necessary, create a symlink:
-
-```bash
-mkdir -p ~/.local/bin
-ln -sf "$(which fdfind)" ~/.local/bin/fd
-```
-
-macOS:
-
-```bash
-brew install fd
-```
-
----
-
-# 🔄 Updating
-
-Update plugins:
-
-```vim
-:PlugUpdate
-```
-
-Install newly added plugins:
-
-```vim
-:PlugInstall
-```
-
-Update Treesitter parsers:
-
-```vim
-:TSUpdate
-```
-
----
-
-# ⌨️ Key Features
 
 ## Neovim
 
-- Modular Lua configuration
-- Built-in LSP support
-- Treesitter syntax highlighting
-- `blink.cmp` autocompletion
-- `fzf-lua` fuzzy finder
-- Git integration
-- Custom keymaps
-- Fast startup
+Requires **Neovim 0.11+**. Plugins are managed with **[vim-plug](https://github.com/junegunn/vim-plug)**,
+which installs itself together with all plugins the first time Neovim starts.
+Language servers and formatters are installed automatically through Mason.
 
-### tmux
+Layout:
 
-- Prefix: `Ctrl+t`
-- Vim-style pane navigation (`h`, `j`, `k`, `l`)
-- Horizontal split: `-`
-- Vertical split: `|`
-- Mouse support enabled
+```
+nvim/.config/nvim/
+├── init.vim             options, plugin list, keymaps, colorscheme
+└── lua/plugins/         one file per plugin, all loaded by plugins/init.lua
+```
 
-### Fish
+To configure a new plugin, add a `Plug '...'` line in `init.vim` and a file in `lua/plugins/`.
 
-- Interactive shell
-- Custom aliases and functions
-- Improved command-line experience
+### Dependencies
 
-### WezTerm
+| Tool                         | Needed for                        | Arch                    | Ubuntu / Debian            | macOS                     |
+| ---------------------------- | --------------------------------- | ----------------------- | -------------------------- | ------------------------- |
+| git, curl                    | vim-plug, Mason                   | `git curl`              | `git curl`                 | `git curl`                |
+| C compiler                   | Treesitter parsers                | `base-devel`            | `build-essential`          | `xcode-select --install`  |
+| tree-sitter CLI              | Treesitter parsers                | `tree-sitter-cli`       | `cargo install tree-sitter-cli` | `tree-sitter`        |
+| fzf, ripgrep, fd             | fzf / fzf-lua search              | `fzf ripgrep fd`        | `fzf ripgrep fd-find`      | `fzf ripgrep fd`          |
+| Node.js                      | ts_ls, tailwindcss, intelephense  | `nodejs npm`            | `nodejs npm`               | `node`                    |
+| Java 21+                     | jdtls                             | `jdk-openjdk`           | `openjdk-21-jdk`           | `openjdk`                 |
+| lazygit *(optional)*         | `<leader>gg`                      | `lazygit`               | `lazygit`                  | `lazygit`                 |
+| ueberzugpp *(optional)*      | inline images (image.nvim)        | `ueberzugpp`            | -                          | -                         |
+| Nerd Font                    | icons                             | `ttf-jetbrains-mono-nerd` | from nerdfonts.com       | `font-jetbrains-mono-nerd-font` |
 
-- GPU-accelerated terminal
-- Lua-based configuration
-- Cross-platform support
+On Ubuntu `fd` is installed as `fdfind`: `ln -sf "$(which fdfind)" ~/.local/bin/fd`.
+
+For Lombok support in Java, put the jar at `~/.local/share/java/lombok.jar`.
+
+### Updating
+
+```vim
+:PlugUpdate        " update plugins
+:PlugClean         " remove plugins no longer listed
+:TSUpdate          " update Treesitter parsers
+:Mason             " manage language servers / formatters
+```
+
+### Keymaps
+
+Leader is `Space`.
+
+| Keys                   | Action                                    |
+| ---------------------- | ----------------------------------------- |
+| `<leader>/`            | Find files (respects `.gitignore`)        |
+| `<leader>a`            | Find all files (hidden + ignored)         |
+| `<leader>,`            | Live grep (ripgrep)                       |
+| `<leader><leader>`     | Buffers                                   |
+| `<leader>e`            | Toggle file tree                          |
+| `<leader>f`            | Format file (conform.nvim)                |
+| `<leader>gg`           | LazyGit                                   |
+| `<leader>cs` / `cS`    | Document / workspace symbols              |
+| `gd` `gD` `gr` `K`     | Definition, declaration, references, hover |
+| `<leader>ca`           | Code action                               |
+| `<leader>d`, `[d` `]d` | Show / previous / next diagnostic         |
+| `Tab` / `S-Tab`        | Next / previous buffer                    |
+| `<leader>q`            | Close buffer, keep split                  |
+| `<leader>bo`           | Close all other buffers                   |
+| `<leader>\|` / `-`     | Vertical / horizontal split               |
+| `C-h/j/k/l`            | Move between windows                      |
+| `s` / `S`              | Flash jump / Flash Treesitter             |
+| `<leader>jc/jw/je`     | jdtls: update config / wipe data / bytecode |
 
 ---
 
-# 📄 License
+## Fish
 
-This repository is provided as-is for personal use and inspiration. Feel free to fork it and adapt it to your own workflow.
+Plugins are managed with [fisher](https://github.com/jorgebucaran/fisher) (`fish_plugins`):
+run `fisher update` after linking.
+
+- `conf.d/abbr.fish`: abbreviations for git, cargo, nvim and eza
+- `conf.d/theme.fish`: colors
+- `Ctrl+y` accepts the autosuggestion
+- `direnv` and `fzf` key bindings are loaded when installed
+
+### Functions
+
+| Function  | Description                                                            | Needs                          |
+| --------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `search`  | `search [-p] [google\|brave\|bing\|youtube] <query>` in the browser     | a browser                      |
+| `lookup`  | Dictionary lookup, cached in `~/.cache/lookup` (`-l de` for German)    | curl, jq                       |
+| `say`     | Text to speech, `say -de ...` for German                               | piper-tts, aplay, `PIPER_MODEL_EN/DE` |
+| `de_say`  | Speak German text and print the translation                           | `say`, translate-shell         |
+| `pray`    | Prayer times: `pray [today\|tomorrow\|YYYY-MM-DD]`                      | curl, jq, `PRAY_CITY/COUNTRY`  |
+| `?`       | `? <cmd>` shows tldr; `?` alone browses installed packages (Arch)     | tldr / expac, fzf              |
+| `!!`      | Re-run the last command with sudo                                      |                                |
+| `rm`      | Asks for confirmation before deleting (`command rm` skips it)          |                                |
+
+Variables marked in the table are set in `config.local.fish` (see the example file).
+
+---
+
+## tmux
+
+| Keys               | Action                         |
+| ------------------ | ------------------------------ |
+| `Ctrl+t`           | Prefix                         |
+| `prefix h/j/k/l`   | Move between panes             |
+| `prefix H/J/K/L`   | Resize panes                   |
+| `prefix \|` / `-`  | Split vertically / horizontally |
+| `prefix r`         | Reload config                  |
+| copy mode `v`, `y` | Select / copy to clipboard     |
+
+Mouse support is on. Copying uses `wl-copy`, `xclip`, `pbcopy` or `clip.exe`, whichever exists.
+
+---
+
+## Scripts
+
+Not linked by stow; install the ones you want onto your `$PATH`:
+
+```bash
+sudo install -m 755 scripts/make-vhost scripts/vpn /usr/local/bin/
+```
+
+- **`make-vhost`**: interactively creates an Apache virtual host (with optional PHP-FPM)
+  and adds it to `/etc/hosts`. Supports MacPorts, Homebrew and apt. Run with `sudo`.
+- **`vpn`**: connects to free VPNBook OpenVPN servers, fetching the daily credentials.
+  Keeps its profiles in `/etc/vpn`. Requires `openvpn`, `curl` and `perl`.
+
+---
+
+## Credits
+
+See [credits.md](credits.md).
+
+## License
+
+Provided as-is for personal use and inspiration. Feel free to fork it and adapt it to your own workflow.
