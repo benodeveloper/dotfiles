@@ -131,7 +131,9 @@ if [ -z "$(ls -A "$DOC_ROOT")" ]; then
 fi
 
 # Give ownership to the user who ran sudo, so you can edit files without root
-chown -R $SUDO_USER:staff "/var/www/$FOLDER_NAME"
+if [ -n "$SUDO_USER" ]; then
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$DOC_ROOT"
+fi
 
 # 7. Generate Vhost File (Fixed Syntax)
 VHOST_FILE="/etc/apache2/sites-enabled/${DOMAIN_NAME}.conf"
@@ -152,7 +154,7 @@ EOF
 echo "✅ Created vhost config at $VHOST_FILE"
 
 # 8. Add to /etc/hosts
-if ! grep -q "$DOMAIN_NAME" /etc/hosts; then
+if ! grep -qE "[[:space:]]${DOMAIN_NAME//./\\.}([[:space:]]|$)" /etc/hosts; then
     echo "127.0.0.1 $DOMAIN_NAME" >> /etc/hosts
     echo "✅ Added $DOMAIN_NAME to /etc/hosts"
 fi
