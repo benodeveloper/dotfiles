@@ -30,53 +30,25 @@ vim.lsp.config("intelephense", {
 vim.lsp.enable("intelephense")
 
 -- Configure and enable ts_ls (TypeScript/React)
+-- nvim-lspconfig provides cmd, filetypes and root markers.
 vim.lsp.config("ts_ls", {
 	capabilities = capabilities,
-	-- Note: In Neovim 0.11+, nvim-lspconfig already provides the default cmd,
-	-- filetypes, and root_dir for ts_ls automatically. You only need to define
-	-- them here if you want to override the defaults, but I've kept your custom
-	-- setup just in case you prefer it explicit!
-	cmd = {
-		"typescript-language-server",
-		"--stdio",
-	},
-	filetypes = {
-		"javascript",
-		"javascriptreact",
-		"typescript",
-		"typescriptreact",
-	},
-	root_dir = vim.fs.root(0, {
-		"package.json",
-		"tsconfig.json",
-		".git",
-	}),
 })
 vim.lsp.enable("ts_ls")
 
--- Configure and enable Java (JDTLS)
+-- Configure and enable Java (JDTLS), with Lombok support when the jar exists
+local jdtls_cmd = { vim.fn.stdpath("data") .. "/mason/bin/jdtls" }
+local lombok = vim.fn.expand("~/.local/share/java/lombok.jar")
+if vim.uv.fs_stat(lombok) then
+	table.insert(jdtls_cmd, "--jvm-arg=-javaagent:" .. lombok)
+end
 vim.lsp.config("jdtls", {
 	capabilities = capabilities,
-	-- Use the system-wide jdtls command
-	cmd = {
-		vim.fn.expand("~/.local/share/nvim/mason/packages/jdtls/bin/jdtls"),
-		"--jvm-arg=-javaagent:" .. vim.fn.expand("~/.local/share/java/lombok.jar"),
-	},
+	cmd = jdtls_cmd,
 })
 vim.lsp.enable("jdtls")
 
 vim.lsp.config("tailwindcss", {
 	capabilities = capabilities,
-
-	root_dir = vim.fs.root(0, {
-		"tailwind.config.js",
-		"tailwind.config.ts",
-		"postcss.config.ts",
-		"package.json",
-		"tsconfig.json",
-		"jsconfig.json",
-	}),
 })
-
 vim.lsp.enable("tailwindcss")
-require("flutter-tools").setup({})

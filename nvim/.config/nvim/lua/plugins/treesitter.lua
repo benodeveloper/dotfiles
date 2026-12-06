@@ -1,15 +1,12 @@
--- require("nvim-treesitter").setup({
---   ensure_installed = { "lua", "vim", "javascript", "typescript", "java", "c", "cpp", "php" },
---   highlight = { enable = true },
--- })
+local parsers = { "lua", "vim", "javascript", "typescript", "tsx", "java", "c", "cpp", "php", "dart" }
 
-require('nvim-treesitter').install {
-  "lua",
-  "vim",
-  "javascript",
-  "typescript",
-  "java",
-  "c",
-  "cpp",
-  "php"
-}
+-- Install missing parsers (no-op when already installed; needs tree-sitter CLI)
+require("nvim-treesitter").install(parsers)
+
+-- nvim-treesitter (main branch) no longer enables highlighting itself
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
+	callback = function(args)
+		pcall(vim.treesitter.start, args.buf)
+	end,
+})

@@ -41,7 +41,8 @@ set nobackup                " Do not create backup files
 set nowritebackup           " Do not create writebackup
 set noswapfile              " Do not use swap files
 set undofile                " Enable persistent undo
-set undodir=~/.vim/undodir  " Directory for undo files (ensure this exists)
+let &undodir = stdpath('state') . '/undo'
+if !isdirectory(&undodir) | call mkdir(&undodir, 'p') | endif
 set updatetime=300          " Faster completion and CursorHold events
 set timeoutlen=500          " Key timeout length (ms) 
 set ttimeoutlen=0           " Key code timeout length
@@ -63,7 +64,6 @@ set guicursor=n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinko
 
 set foldmethod=indent       " Use indent-based folding
 set foldtext=               " Empty fold text (use default)
-set foldexpr=nvim_treesitter#foldexpr() " Use treesitter foldexpr (requires treesitter plugin)
 set foldlevel=99            " Start with folds open
 set grepprg=rg\ --vimgrep   " Use ripgrep for :grep
 set splitbelow              " Horizontal splits go below
@@ -79,8 +79,15 @@ augroup LspProgressRedraw
   autocmd User LspProgress redrawstatus
 augroup END
 
-" Plugin manager (vim-plug) start
-call plug#begin('~/.local/share/nvim/plugged')
+" Plugin manager (vim-plug): install it automatically on first start
+let s:plug_path = stdpath('data') . '/site/autoload/plug.vim'
+if empty(glob(s:plug_path))
+  silent execute '!curl -fLo ' . shellescape(s:plug_path) . ' --create-dirs '
+        \ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+endif
+
+call plug#begin(stdpath('data') . '/plugged')
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'jiangmiao/auto-pairs'
@@ -89,6 +96,9 @@ Plug 'williamboman/mason.nvim'
 Plug 'williamboman/mason-lspconfig.nvim'
 Plug 'hrsh7th/nvim-cmp'
 Plug 'hrsh7th/cmp-nvim-lsp'
+Plug 'hrsh7th/cmp-buffer'
+Plug 'hrsh7th/cmp-path'
+Plug 'hrsh7th/cmp-cmdline'
 Plug 'L3MON4D3/LuaSnip'
 Plug 'rafamadriz/friendly-snippets'
 Plug 'rebelot/kanagawa.nvim'
@@ -195,10 +205,10 @@ tnoremap <silent> <leader>- <C-\><C-n>:split<CR>
 
 " Show diagnostics with <leader>d
 nnoremap <leader>d :lua vim.diagnostic.open_float()<CR>
-" d → jump to previous diagnostic
-nnoremap [d :lua vim.diagnostic.goto_prev()<CR>
+" [d → jump to previous diagnostic
+nnoremap <silent> [d :lua vim.diagnostic.jump({ count = -1, float = true })<CR>
 " ]d → jump to next diagnostic
-nnoremap ]d :lua vim.diagnostic.goto_next()<CR>
+nnoremap <silent> ]d :lua vim.diagnostic.jump({ count = 1, float = true })<CR>
 " Use Ctrl + hjkl for window navigation
 nnoremap <C-h> <C-w>h
 nnoremap <C-j> <C-w>j
@@ -228,7 +238,7 @@ nnoremap <silent> <leader>f :lua require("conform").format({ async = true, lsp_f
 
 " Colorscheme and transparency
 " colorscheme kanagawa
-colorscheme onedark
+silent! colorscheme onedark
 "highlight Normal guibg=NONE ctermbg=NONE
 "highlight NonText guibg=NONE ctermbg=NONE
 

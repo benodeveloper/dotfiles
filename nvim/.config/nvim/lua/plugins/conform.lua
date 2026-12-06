@@ -1,4 +1,3 @@
-
 require("conform").setup({
   -- Define the formatters for your languages
   formatters_by_ft = {
@@ -12,8 +11,7 @@ require("conform").setup({
     php = { "pint" },
     java = { "google-java-format" },
   },
-  
-  cmd = { "ConformInfo" },
+
   -- OPTIONAL: Uncomment the lines below if you want Neovim to automatically format every time you save a file!
   -- format_on_save = {
   --   timeout_ms = 500,

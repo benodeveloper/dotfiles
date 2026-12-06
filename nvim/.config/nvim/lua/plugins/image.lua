@@ -1,6 +1,10 @@
+-- Skip when there is no UI (headless) or no supported backend available
+if #vim.api.nvim_list_uis() == 0 then
+  return
+end
 
 require("image").setup({
-  backend = "ueberzug", -- kitty Change to "ueberzug" or "sixel" if you don't use Kitty/WezTerm
+  backend = vim.env.KITTY_WINDOW_ID and "kitty" or "ueberzug", -- kitty protocol in Kitty, ueberzug elsewhere
   integrations = {
     markdown = {
       enabled = true,
