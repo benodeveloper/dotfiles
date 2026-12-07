@@ -30,9 +30,15 @@ map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end,
 map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Next diagnostic" })
 
 -- LSP
+-- Neovim 0.11+ ships gra/gri/grn/grr/grt/grx; drop them so a plain `gr` doesn't
+-- wait for 'timeoutlen'. Code action and rename stay on <leader>ca / <leader>cr.
+for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+	pcall(vim.keymap.del, { "n", "x" }, lhs)
+end
 map("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 map("n", "gD", vim.lsp.buf.declaration, { desc = "Go to declaration" })
-map("n", "gr", vim.lsp.buf.references, { desc = "References" })
+map("n", "gr", vim.lsp.buf.references, { desc = "References", nowait = true })
+map("n", "gI", vim.lsp.buf.implementation, { desc = "Go to implementation" })
 map("n", "K", vim.lsp.buf.hover, { desc = "Hover" })
 map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code action" })
 map("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Rename symbol" })
