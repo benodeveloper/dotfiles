@@ -2,3 +2,14 @@ fish_variables
 config.local.fish
 fish_history
 fish_frozen_*
+
+# Installed by fisher from fish_plugins (run `fisher update`), not tracked
+functions/fisher.fish
+functions/nvm.fish
+functions/_nvm_*.fish
+functions/phpbrew.fish
+functions/__phpbrew_*.fish
+completions/fisher.fish
+completions/nvm.fish
+completions/phpbrew.fish
+conf.d/nvm.fish
