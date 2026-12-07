@@ -11,7 +11,13 @@ CRED_DIR="$VPN_DIR/credentials"
 INI_FILE="$VPN_DIR/vpn_profiles.ini"
 AUTH_FILE="$CRED_DIR/default.txt"
 DATE_FILE="$CRED_DIR/.last_fetch_date"
-ACTIVE_VPN_FILE="/tmp/active_vpn_profile.txt"
+# Runtime state lives in a root-only directory, never in world-writable /tmp
+if [ -d /run ]; then RUN_DIR="/run/vpn"; else RUN_DIR="/var/run/vpn"; fi
+ACTIVE_VPN_FILE="$RUN_DIR/active_profile"
+PID_FILE="$RUN_DIR/openvpn.pid"
+
+# Everything this script creates (credentials included) is readable by root only
+umask 077
 
 # --- UI COLORS & STYLES ---
 C_RESET='\033[0m'
@@ -36,6 +42,56 @@ fi
 # CORE FUNCTIONS
 # ==============================================================================
 
+# Print the OpenVPN binary to use (Homebrew/MacPorts install it outside root's PATH)
+function find_openvpn() {
+    local cmd
+    for cmd in openvpn openvpn2 /opt/homebrew/sbin/openvpn /usr/local/sbin/openvpn /opt/local/sbin/openvpn2; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            command -v "$cmd"
+            return 0
+        fi
+    done
+    return 1
+}
+
+function install_openvpn() {
+    if command -v pacman >/dev/null 2>&1; then
+        pacman -S --needed --noconfirm openvpn
+    elif command -v apt >/dev/null 2>&1; then
+        apt install -y openvpn
+    elif command -v dnf >/dev/null 2>&1; then
+        dnf install -y openvpn
+    elif command -v brew >/dev/null 2>&1 && [ -n "${SUDO_USER:-}" ]; then
+        sudo -u "$SUDO_USER" brew install openvpn
+    elif command -v port >/dev/null 2>&1; then
+        port install openvpn2
+    else
+        echo -e "${C_RED}❌ No supported package manager found. Please install OpenVPN manually.${C_RESET}"
+        return 1
+    fi
+}
+
+# Print the PID of the OpenVPN process started by this script, if it is running
+function vpn_pid() {
+    local pid
+    pid=$(cat "$PID_FILE" 2>/dev/null) || return 1
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && echo "$pid"
+}
+
+# Stop the OpenVPN process started by this script (other OpenVPN tunnels are left alone)
+function stop_vpn() {
+    local pid
+    pid=$(vpn_pid) || { rm -f "$PID_FILE" "$ACTIVE_VPN_FILE"; return 1; }
+    kill "$pid" 2>/dev/null
+    for _ in 1 2 3 4 5; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+    done
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null
+    rm -f "$PID_FILE" "$ACTIVE_VPN_FILE"
+    return 0
+}
+
 function print_header() {
     echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}  $1${C_RESET}"
@@ -58,12 +114,12 @@ function check_dependencies() {
         exit 1
     fi
 
-    if ! command -v openvpn >/dev/null 2>&1 && ! command -v openvpn2 >/dev/null 2>&1; then
-        read -p "⚠️ OpenVPN is not installed. Install it now via MacPorts? (y/n): " INSTALL_ANS
+    if ! find_openvpn >/dev/null; then
+        read -p "⚠️ OpenVPN is not installed. Install it now? (y/n): " INSTALL_ANS
         if [[ "$INSTALL_ANS" =~ ^[Yy]$ ]]; then
-            echo -e "${C_CYAN}⚙️  Installing OpenVPN (openvpn2)...${C_RESET}"
-            if ! port install openvpn2; then
-                echo -e "${C_RED}❌ Error: Failed to install OpenVPN. Please check MacPorts.${C_RESET}"
+            echo -e "${C_CYAN}⚙️  Installing OpenVPN...${C_RESET}"
+            if ! install_openvpn || ! find_openvpn >/dev/null; then
+                echo -e "${C_RED}❌ Error: Failed to install OpenVPN.${C_RESET}"
                 exit 1
             fi
         else
@@ -84,10 +140,9 @@ function fetch_credentials() {
     local fetched_pass=$(echo "$vpn_page" | perl -0777 -ne 'print $1 if /<label[^>]*>[^<]*Password[^<]*<\/label>.*?<code[^>]*>([^<]+)<\/code>/is' | xargs)
 
     if [ -n "$fetched_user" ] && [ -n "$fetched_pass" ]; then
-        echo "$fetched_user" > "$AUTH_FILE"
-        echo "$fetched_pass" >> "$AUTH_FILE"
+        printf '%s\n%s\n' "$fetched_user" "$fetched_pass" > "$AUTH_FILE"
         date +%Y-%m-%d > "$DATE_FILE"
-        echo -e "${C_GREEN}🔑 Success! Extracted -> User: ${C_BOLD}$fetched_user${C_RESET}${C_GREEN} | Pass: ${C_BOLD}$fetched_pass${C_RESET}"
+        echo -e "${C_GREEN}🔑 Success! Saved today's credentials for user ${C_BOLD}$fetched_user${C_RESET}${C_GREEN}.${C_RESET}"
     else
         echo -e "${C_YELLOW}⚠️  Warning: Could not auto-extract credentials. VPNBook layout may have changed.${C_RESET}"
         if [ ! -f "$AUTH_FILE" ]; then
@@ -95,7 +150,8 @@ function fetch_credentials() {
             echo "PLACEHOLDER_PASSWORD" >> "$AUTH_FILE"
         fi
     fi
-    chown -R $SUDO_USER:staff "$CRED_DIR"
+    chmod 700 "$CRED_DIR"
+    chmod 600 "$AUTH_FILE"
 }
 
 function fetch_servers() {
@@ -136,8 +192,6 @@ EOF
         done
     done
     
-    chown -R $SUDO_USER:staff "$SERVERS_DIR"
-    chown $SUDO_USER:staff "$INI_FILE"
     echo -e "${C_GREEN}✅ Successfully generated ${counter} VPN profiles.${C_RESET}"
 }
 
@@ -200,9 +254,7 @@ function cmd_setup() {
 
 function cmd_stop() {
     echo -e "${C_YELLOW}🛑 Stopping background OpenVPN processes...${C_RESET}"
-    killall openvpn openvpn2 2>/dev/null
-    if [ $? -eq 0 ]; then
-        rm -f "$ACTIVE_VPN_FILE"
+    if stop_vpn; then
         echo -e "${C_GREEN}✅ VPN disconnected.${C_RESET}"
     else
         echo -e "${C_GRAY}⚠️  No VPN currently running.${C_RESET}"
@@ -214,7 +266,7 @@ function cmd_status() {
     echo -e "${C_CYAN}${C_BOLD}  VPN Connection Status${C_RESET}"
     echo -e "${C_BLUE}${C_BOLD}========================================================${C_RESET}"
     
-    if pgrep -x "openvpn" >/dev/null || pgrep -x "openvpn2" >/dev/null; then
+    if vpn_pid >/dev/null; then
         echo -e "  ${C_BOLD}Status:${C_RESET}  ${C_GREEN}🟢 RUNNING${C_RESET}"
         if [ -f "$ACTIVE_VPN_FILE" ]; then
             echo -e "  ${C_BOLD}Profile:${C_RESET} ${C_CYAN}📁 $(cat "$ACTIVE_VPN_FILE")${C_RESET}"
@@ -326,23 +378,23 @@ function cmd_launch() {
         exit 1
     fi
 
-    # Kill existing instances safely before fetching base IP
-    killall openvpn openvpn2 2>/dev/null
-    sleep 1 # Wait for network to settle
+    # Stop a previous connection made by this script before fetching the base IP
+    stop_vpn && sleep 1 # Wait for network to settle
 
     # Fetch pre-VPN IP to compare against later
     echo -e "\n${C_GRAY}Getting current IP address for verification...${C_RESET}"
     local base_ip=$(curl -s --max-time 3 ipinfo.io/ip)
 
-    # Determine available binary
-    local ovpn_cmd="openvpn"
-    if ! command -v openvpn >/dev/null 2>&1 && command -v openvpn2 >/dev/null 2>&1; then
-        ovpn_cmd="openvpn2"
+    local ovpn_cmd
+    if ! ovpn_cmd=$(find_openvpn); then
+        echo -e "${C_RED}❌ Error: OpenVPN is not installed. Run 'sudo vpn setup'.${C_RESET}"
+        exit 1
     fi
 
     # Launch daemon
-    "$ovpn_cmd" --config "$config_path" --auth-user-pass "$auth_path" --daemon
-    if [ $? -ne 0 ]; then
+    mkdir -p "$RUN_DIR"
+    rm -f "$PID_FILE"
+    if ! "$ovpn_cmd" --config "$config_path" --auth-user-pass "$auth_path" --daemon --writepid "$PID_FILE"; then
         echo -e "${C_RED}❌ Error: Failed to start OpenVPN process.${C_RESET}"
         exit 1
     fi
@@ -357,8 +409,8 @@ function cmd_launch() {
     tput civis # Hide cursor
     
     while [ $elapsed -lt $timeout ]; do
-        # Verify the process didn't crash
-        if ! pgrep -x "openvpn" >/dev/null && ! pgrep -x "openvpn2" >/dev/null; then
+        # Verify the process didn't crash (give it a moment to write its PID file)
+        if (( elapsed > 1 )) && ! vpn_pid >/dev/null; then
             printf "\r\033[K"
             echo -e "${C_RED}❌ VPN process crashed or failed to connect. Check credentials or try another server.${C_RESET}"
             tput cnorm
@@ -387,7 +439,7 @@ function cmd_launch() {
         echo -e "${C_GREEN}✅ Successfully secured connection!${C_RESET}\n"
         cmd_status
     else
-        killall openvpn openvpn2 2>/dev/null
+        stop_vpn
         echo -e "${C_RED}❌ Connection timed out. The server might be unreachable or blocked on this network.${C_RESET}"
         exit 1
     fi
