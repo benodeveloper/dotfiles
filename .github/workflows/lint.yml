@@ -1,0 +1,50 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    name: Lua (stylua)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.5.2
+          args: --check nvim/.config/nvim
+
+  shell:
+    name: Shell scripts (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck --severity=error scripts/*
+
+  fish:
+    name: Fish (syntax)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq fish
+      - run: find fish -name '*.fish' -print0 | xargs -0 -n1 fish --no-execute
+
+  neovim:
+    name: Neovim (config loads)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - name: Parse every Lua file
+        run: |
+          find nvim -name '*.lua' -print0 |
+            xargs -0 -I{} nvim --headless --clean -c 'lua local f, e = loadfile("{}"); if not f then io.stderr:write(e .. "\n"); vim.cmd("cq") end' -c qa
