@@ -20,19 +20,23 @@ if command -v pacman >/dev/null 2>&1; then
     PM="pacman"
     APACHE_CONF="/etc/httpd/conf/httpd.conf"
     VHOST_DIR="/etc/httpd/conf/vhosts"
+    APACHECTL="apachectl"
 elif command -v apt >/dev/null 2>&1; then
     PM="apt"
     APACHE_CONF="/etc/apache2/apache2.conf"
     VHOST_DIR="/etc/apache2/sites-available"
+    APACHECTL="apache2ctl"
 elif command -v port >/dev/null 2>&1; then
     PM="port"
     APACHE_CONF="/opt/local/etc/apache2/httpd.conf"
     VHOST_DIR="/opt/local/etc/apache2/extra/vhosts"
+    APACHECTL="/opt/local/sbin/apachectl"
 elif command -v brew >/dev/null 2>&1; then
     PM="brew"
     BREW_PREFIX="$(sudo -u "${SUDO_USER:-root}" brew --prefix)"
     APACHE_CONF="$BREW_PREFIX/etc/httpd/httpd.conf"
     VHOST_DIR="$BREW_PREFIX/etc/httpd/extra/vhosts"
+    APACHECTL="$BREW_PREFIX/bin/apachectl"
 else
     echo "❌ Unsupported system: need pacman, apt, MacPorts or Homebrew."
     exit 1
@@ -82,6 +86,15 @@ while true; do
         break
     fi
 done
+
+VHOST_FILE="$VHOST_DIR/${DOMAIN_NAME}.conf"
+if [ -e "$VHOST_FILE" ]; then
+    read -rp "⚠️  $VHOST_FILE already exists. Overwrite it? [y/N] " OVERWRITE
+    if [[ ! "$OVERWRITE" =~ ^[Yy]$ ]]; then
+        echo "Aborted, nothing changed."
+        exit 1
+    fi
+fi
 
 # 5. PHP-FPM
 echo ""
@@ -135,6 +148,9 @@ if [ -n "$PHP_VERS" ]; then
             port load "php${PHP_VERS}-fpm"
             enable_module proxy_module
             enable_module proxy_fcgi_module
+            # MacPorts and Homebrew FPM pools listen on 127.0.0.1:9000 by default.
+            # Running several PHP versions at once needs a different `listen`
+            # port in each version's php-fpm pool config.
             FPM_HANDLER="proxy:fcgi://127.0.0.1:9000"
             ;;
         brew)
@@ -173,7 +189,6 @@ fi
 
 # 7. Generate the vhost file
 mkdir -p "$VHOST_DIR"
-VHOST_FILE="$VHOST_DIR/${DOMAIN_NAME}.conf"
 
 cat >"$VHOST_FILE" <<EOF
 <VirtualHost *:80>
@@ -203,12 +218,20 @@ else
 fi
 
 # 8. Add to /etc/hosts
-if ! grep -qE "[[:space:]]${DOMAIN_NAME//./\\.}([[:space:]]|$)" /etc/hosts; then
+# Match the exact host name on a non-comment line (app.local != myapp.local)
+if ! grep -qE "^[^#]*[[:space:]]${DOMAIN_NAME//./\\.}([[:space:]]|#|$)" /etc/hosts; then
     echo "127.0.0.1 $DOMAIN_NAME" >>/etc/hosts
     echo "✅ Added $DOMAIN_NAME to /etc/hosts"
 fi
 
-# 9. Reload Apache
+# 9. Check the config before reloading, so a bad vhost can't take Apache down
+if ! "$APACHECTL" configtest; then
+    echo "❌ Apache config test failed. Removing $VHOST_FILE; Apache was not reloaded."
+    [ "$PM" = "apt" ] && a2dissite -q "${DOMAIN_NAME}.conf" || true
+    rm -f "$VHOST_FILE"
+    exit 1
+fi
+
 echo "🔄 Reloading Apache..."
 case "$PM" in
     pacman) systemctl reload-or-restart httpd ;;
