@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in these dotfiles doesn't work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check the README's dependency
+        tables first, a missing tool is the most common cause.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which part is affected?
+      options:
+        - nvim
+        - fish
+        - tmux
+        - ghostty
+        - alacritty
+        - wezterm
+        - scripts/make-vhost
+        - scripts/vpn
+        - README / install steps
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Arch Linux
+        - Ubuntu / Debian
+        - WSL
+        - macOS
+        - Other Linux
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of the affected tool, e.g. the first line of `nvim --version`, `fish --version`, `tmux -V`.
+      placeholder: NVIM v0.12.6
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+      placeholder: |
+        1. Opened a .php file in a Laravel project
+        2. Pressed gd
+        Expected: jump to the definition
+        Actual: "No LSP client attached"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Error messages, `:messages`, `:checkhealth` or `:Lazy log` output. Remove any personal paths or secrets.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I'm on the latest `main` (and ran `:Lazy sync` / `fisher update` if relevant)
+          required: true
+        - label: Machine-specific settings (`config.local.fish`) aren't the cause
