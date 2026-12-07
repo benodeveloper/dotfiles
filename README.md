@@ -1,7 +1,11 @@
 # .dotfiles
 
-My personal development environment, managed with **[GNU Stow](https://www.gnu.org/software/stow/)**.
-It is used on **Arch Linux**, **Ubuntu/WSL** and **macOS**.
+[![Lint](https://github.com/benodeveloper/dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/benodeveloper/dotfiles/actions/workflows/lint.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+My development environment, managed with **[GNU Stow](https://www.gnu.org/software/stow/)**.
+It is used daily on **Arch Linux**, **Ubuntu/WSL** and **macOS**. Take the whole thing, or just
+the parts you like: every package is independent.
 
 ## Contents
 
@@ -32,6 +36,20 @@ stow nvim fish tmux ghostty
 ```
 
 `stow -D <package>` removes the links again. Use `stow -n -v <package>` to preview.
+
+### Try the Neovim config without replacing yours
+
+Neovim can run a config from another directory with `NVIM_APPNAME`, so your own
+`~/.config/nvim` stays untouched:
+
+```bash
+git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
+ln -s ~/dotfiles/nvim/.config/nvim ~/.config/nvim-dotfiles
+NVIM_APPNAME=nvim-dotfiles nvim
+```
+
+Plugins and data then go to `~/.local/share/nvim-dotfiles`; delete it and the symlink to remove
+everything.
 
 ## Local, machine-specific settings
 
@@ -186,7 +204,8 @@ Leader is `Space`.
 | `<leader>f`            | Format file / selection                     |
 | `<leader>gg`           | LazyGit                                     |
 | `]h` `[h` `<leader>hp` | Next / previous / preview git hunk          |
-| `gd` `gD` `gr` `K`     | Definition, declaration, references, hover  |
+| `<leader>hr` / `hb`    | Reset hunk / toggle inline blame            |
+| `gd` `gD` `gr` `gI` `K` | Definition, declaration, references, implementation, hover |
 | `<leader>ca` `cr`      | Code action, rename                         |
 | `<leader>cs` / `cS`    | Document / workspace symbols                |
 | `<leader>d`, `[d` `]d` | Show / previous / next diagnostic           |
@@ -214,13 +233,20 @@ Completion ([blink.cmp](https://github.com/Saghen/blink.cmp)): `Enter` accepts, 
 
 ## Fish
 
-Plugins are managed with [fisher](https://github.com/jorgebucaran/fisher) (`fish_plugins`):
-run `fisher update` after linking.
+Plugins are managed with [fisher](https://github.com/jorgebucaran/fisher) and listed in
+`fish_plugins` (fisher itself, [nvm.fish](https://github.com/jorgebucaran/nvm.fish) and phpbrew).
+They are not committed; install them once after linking:
+
+```fish
+curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+fisher update
+```
 
 - `conf.d/abbr.fish`: abbreviations for git, cargo, nvim and eza
 - `conf.d/theme.fish`: colors
 - `Ctrl+y` accepts the autosuggestion
-- `direnv` and `fzf` key bindings are loaded when installed
+- `direnv` and `fzf` key bindings are loaded when installed (both optional)
+- `~/.local/bin`, pnpm and a few tool directories are added to `PATH` only if they exist
 
 ### Functions
 
@@ -233,7 +259,7 @@ run `fisher update` after linking.
 | `pray`    | Prayer times: `pray [today\|tomorrow\|YYYY-MM-DD]`                      | curl, jq, `PRAY_CITY/COUNTRY`  |
 | `?`       | `? <cmd>` shows tldr; `?` alone browses installed packages (Arch)     | tldr / expac, fzf              |
 | `!!`      | Re-run the last command with sudo                                      |                                |
-| `rm`      | Asks for confirmation before deleting (`command rm` skips it)          |                                |
+| `rm`      | Asks before deleting in an interactive shell (`command rm` skips it; scripts are never prompted) |      |
 
 Variables marked in the table are set in `config.local.fish` (see the example file).
 
@@ -267,9 +293,25 @@ sudo install -m 755 scripts/make-vhost scripts/vpn /usr/local/bin/
   and adds it to `/etc/hosts`. Supports Arch (pacman/httpd), Debian/Ubuntu (apt),
   Homebrew and MacPorts. Run with `sudo`.
 - **`vpn`**: connects to free VPNBook OpenVPN servers, fetching the daily credentials.
-  Keeps its profiles in `/etc/vpn`. Requires `openvpn`, `curl` and `perl`.
+  `sudo vpn setup` once, then `sudo vpn`, `sudo vpn status` and `sudo vpn stop`. Profiles and
+  credentials are kept root-only in `/etc/vpn`. Requires `openvpn` (offered for install),
+  `curl` and `perl`.
 
 ---
+
+## Contributing
+
+Issues and pull requests are welcome, whether it is a bug, a broken setup on your distro or an
+idea. Please keep changes portable (Arch, Debian/Ubuntu and macOS) and machine-specific values
+out of tracked files: they belong in `config.local.fish`.
+
+Before opening a PR, run the same checks as CI:
+
+```bash
+stylua --check nvim/.config/nvim                              # Lua formatting (stylua.toml)
+shellcheck scripts/*                                          # shell scripts
+find fish -name '*.fish' -exec fish --no-execute {} \;        # fish syntax
+```
 
 ## Credits
 
@@ -277,4 +319,4 @@ See [credits.md](credits.md).
 
 ## License
 
-Provided as-is for personal use and inspiration. Feel free to fork it and adapt it to your own workflow.
+[MIT](LICENSE). Fork it, copy parts of it and adapt it to your own workflow.
