@@ -1,6 +1,5 @@
 # .dotfiles
 
-[![Lint](https://github.com/benodeveloper/dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/benodeveloper/dotfiles/actions/workflows/lint.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 My development environment, managed with **[GNU Stow](https://www.gnu.org/software/stow/)**.
