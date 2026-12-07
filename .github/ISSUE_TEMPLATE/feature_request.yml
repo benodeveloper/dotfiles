@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest an improvement, a new tool or support for another platform
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. These dotfiles aim to stay lightweight and portable
+        (Arch, Debian/Ubuntu and macOS), so please say who else would benefit.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which part would this change?
+      options:
+        - nvim
+        - fish
+        - tmux
+        - ghostty
+        - alacritty
+        - wezterm
+        - scripts/make-vhost
+        - scripts/vpn
+        - README / install steps
+        - Something new
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: The situation you run into today and why the current setup doesn't cover it.
+      placeholder: When I work on a Go project there is no language server or formatter set up.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: The change you have in mind. Plugin names, config snippets or links are helpful.
+      placeholder: Add gopls and gofumpt, loaded only inside projects with a go.mod.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to get the same result, or how you work around it now.
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open a pull request for this myself
