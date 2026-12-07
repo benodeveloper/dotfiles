@@ -3,6 +3,9 @@
 Thanks for wanting to improve these dotfiles. Bug reports, fixes for your distro, new
 language support and documentation improvements are all welcome.
 
+Everyone taking part in this project is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Reporting bugs and ideas
 
 Open an issue and pick **Bug report** or **Feature request**. The forms ask for the

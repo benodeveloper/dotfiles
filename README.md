@@ -301,7 +301,8 @@ sudo install -m 755 scripts/make-vhost scripts/vpn /usr/local/bin/
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to
-try changes safely, the guidelines and the checks CI runs.
+try changes safely, the guidelines and the checks CI runs. Everyone taking part is expected
+to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Credits
 
