@@ -300,17 +300,8 @@ sudo install -m 755 scripts/make-vhost scripts/vpn /usr/local/bin/
 
 ## Contributing
 
-Issues and pull requests are welcome, whether it is a bug, a broken setup on your distro or an
-idea. Please keep changes portable (Arch, Debian/Ubuntu and macOS) and machine-specific values
-out of tracked files: they belong in `config.local.fish`.
-
-Before opening a PR, run the same checks as CI:
-
-```bash
-stylua --check nvim/.config/nvim                              # Lua formatting (stylua.toml)
-shellcheck scripts/*                                          # shell scripts
-find fish -name '*.fish' -exec fish --no-execute {} \;        # fish syntax
-```
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to
+try changes safely, the guidelines and the checks CI runs.
 
 ## Credits
 
