@@ -13,6 +13,8 @@ package, your OS and tool versions, which is usually everything needed to reprod
 problem. Please check the dependency tables in the [README](README.md) first: a missing
 tool is the most common cause.
 
+Security problems should not be reported in public issues: see [SECURITY.md](SECURITY.md).
+
 ## Setting up a working copy
 
 1. Fork the repository and clone your fork:
