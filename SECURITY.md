@@ -20,8 +20,14 @@ Apache) should be reported to their own projects.
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue** for security problems. Instead, email
-<listoun.developer@gmail.com> with:
+Please **do not open a public issue** for security problems. Instead, report it
+privately in one of these ways:
+
+- on GitHub, under **Security → Report a vulnerability**
+  ([direct link](https://github.com/benodeveloper/dotfiles/security/advisories/new))
+- by email to <listoun.developer@gmail.com>
+
+Please include:
 
 - the affected file or script
 - what an attacker could do and under which conditions
