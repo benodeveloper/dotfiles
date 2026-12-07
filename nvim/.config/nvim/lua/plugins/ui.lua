@@ -4,9 +4,7 @@ return {
 		"olimorris/onedarkpro.nvim",
 		lazy = false,
 		priority = 1000,
-		config = function()
-			vim.cmd.colorscheme("onedark")
-		end,
+		config = function() vim.cmd.colorscheme("onedark") end,
 	},
 
 	-- Large-file guard: files over 1.5 MB (or with very long lines, e.g. minified JS/JSON) get the

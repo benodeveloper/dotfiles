@@ -6,6 +6,7 @@
 -- elsewhere (e.g. Alacritty). Needs ImageMagick (`magick`) and, for the
 -- fallback, ueberzugpp.
 
+-- stylua: ignore
 local image_exts = {
 	"png", "jpg", "jpeg", "gif", "webp", "avif", "heic", "heif", "jxl",
 	"svg", "bmp", "ico", "tif", "tiff",
@@ -21,9 +22,7 @@ end
 
 local function backend()
 	local env = vim.env
-	if env.KITTY_WINDOW_ID or env.GHOSTTY_RESOURCES_DIR or env.WEZTERM_PANE then
-		return "kitty"
-	end
+	if env.KITTY_WINDOW_ID or env.GHOSTTY_RESOURCES_DIR or env.WEZTERM_PANE then return "kitty" end
 	return "ueberzug"
 end
 

@@ -13,7 +13,11 @@ return {
 			{ "[h", function() require("gitsigns").nav_hunk("prev") end, desc = "Previous hunk" },
 			{ "<leader>hp", function() require("gitsigns").preview_hunk() end, desc = "Preview hunk" },
 			{ "<leader>hr", function() require("gitsigns").reset_hunk() end, desc = "Reset hunk" },
-			{ "<leader>hb", function() require("gitsigns").toggle_current_line_blame() end, desc = "Toggle line blame" },
+			{
+				"<leader>hb",
+				function() require("gitsigns").toggle_current_line_blame() end,
+				desc = "Toggle line blame",
+			},
 		},
 	},
 

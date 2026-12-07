@@ -17,9 +17,7 @@ function M.pick()
 
 	local items = {}
 	for _, cmd in ipairs(data.commands or {}) do
-		if not cmd.hidden then
-			table.insert(items, ("%-40s %s"):format(cmd.name, cmd.description or ""))
-		end
+		if not cmd.hidden then table.insert(items, ("%-40s %s"):format(cmd.name, cmd.description or "")) end
 	end
 
 	require("fzf-lua").fzf_exec(items, {
@@ -28,9 +26,7 @@ function M.pick()
 			default = function(selected)
 				local name = selected[1]:match("^(%S+)")
 				vim.ui.input({ prompt = "php artisan " .. name .. " " }, function(args)
-					if args then
-						M.run(name .. " " .. args)
-					end
+					if args then M.run(name .. " " .. args) end
 				end)
 			end,
 		},

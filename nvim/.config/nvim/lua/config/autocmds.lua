@@ -7,9 +7,7 @@ autocmd("User", { group = group, pattern = "LspProgress", command = "redrawstatu
 -- Briefly highlight yanked text
 autocmd("TextYankPost", {
 	group = group,
-	callback = function()
-		vim.hl.on_yank({ timeout = 150 })
-	end,
+	callback = function() vim.hl.on_yank({ timeout = 150 }) end,
 })
 
 -- Treesitter highlighting + indentation for every filetype that has a parser.
@@ -38,8 +36,6 @@ autocmd("User", {
 	pattern = "VeryLazy",
 	once = true,
 	callback = function()
-		if require("util.project").is_laravel() then
-			require("util.laravel").setup()
-		end
+		if require("util.project").is_laravel() then require("util.laravel").setup() end
 	end,
 })

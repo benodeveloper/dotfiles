@@ -50,9 +50,7 @@ local function setup_adapters(dap)
 			type = "pwa-node",
 			request = "attach",
 			name = "Attach to process (node --inspect)",
-			processId = function()
-				return require("dap.utils").pick_process()
-			end,
+			processId = function() return require("dap.utils").pick_process() end,
 			cwd = "${workspaceFolder}",
 		},
 	}
@@ -110,15 +108,18 @@ return {
 			require("dap-python").resolve_python = function()
 				for _, name in ipairs({ ".venv", "venv" }) do
 					local python = vim.fs.joinpath(vim.uv.cwd(), name, "bin", "python")
-					if vim.uv.fs_stat(python) then
-						return python
-					end
+					if vim.uv.fs_stat(python) then return python end
 				end
 				return vim.fn.exepath("python3")
 			end
 		end,
 		keys = {
-			{ "<leader>Dt", function() require("dap-python").test_method() end, ft = "python", desc = "Debug test method" },
+			{
+				"<leader>Dt",
+				function() require("dap-python").test_method() end,
+				ft = "python",
+				desc = "Debug test method",
+			},
 		},
 	},
 }

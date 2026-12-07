@@ -1,6 +1,7 @@
 -- Parsers for the daily stack. Missing ones are installed in the background
 -- (needs the tree-sitter CLI and a C compiler). Highlighting is started per
 -- buffer in config/autocmds.lua.
+-- stylua: ignore
 local parsers = {
 	-- Neovim / docs
 	"lua", "vim", "vimdoc", "query", "markdown", "markdown_inline", "regex", "bash",
@@ -25,12 +26,8 @@ return {
 		config = function()
 			local ts = require("nvim-treesitter")
 			local installed = ts.get_installed()
-			local missing = vim.tbl_filter(function(p)
-				return not vim.tbl_contains(installed, p)
-			end, parsers)
-			if #missing > 0 then
-				ts.install(missing)
-			end
+			local missing = vim.tbl_filter(function(p) return not vim.tbl_contains(installed, p) end, parsers)
+			if #missing > 0 then ts.install(missing) end
 		end,
 	},
 }

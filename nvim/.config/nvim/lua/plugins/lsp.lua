@@ -152,7 +152,12 @@ return {
 			-- Emmet and Tailwind in Blade templates
 			vim.lsp.config("emmet_language_server", {
 				filetypes = {
-					"html", "css", "scss", "javascriptreact", "typescriptreact", "blade",
+					"html",
+					"css",
+					"scss",
+					"javascriptreact",
+					"typescriptreact",
+					"blade",
 				},
 			})
 
@@ -175,9 +180,7 @@ return {
 			vim.api.nvim_create_autocmd("LspAttach", {
 				callback = function(args)
 					local client = vim.lsp.get_client_by_id(args.data.client_id)
-					if client and client.name == "ruff" then
-						client.server_capabilities.hoverProvider = false
-					end
+					if client and client.name == "ruff" then client.server_capabilities.hoverProvider = false end
 				end,
 			})
 

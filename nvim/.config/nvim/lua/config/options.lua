@@ -75,6 +75,4 @@ vim.g.loaded_node_provider = 0
 
 -- Make Mason-installed tools available without loading Mason at startup
 local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
-if not vim.env.PATH:find(mason_bin, 1, true) then
-	vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
-end
+if not vim.env.PATH:find(mason_bin, 1, true) then vim.env.PATH = mason_bin .. ":" .. vim.env.PATH end

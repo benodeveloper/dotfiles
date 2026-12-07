@@ -18,11 +18,12 @@ return {
 			{
 				"<leader>F",
 				function()
-					vim.ui.input({ prompt = "Search in: ", default = vim.uv.cwd() .. "/", completion = "dir" }, function(dir)
-						if dir and dir ~= "" then
-							require("fzf-lua").files({ cwd = dir })
+					vim.ui.input(
+						{ prompt = "Search in: ", default = vim.uv.cwd() .. "/", completion = "dir" },
+						function(dir)
+							if dir and dir ~= "" then require("fzf-lua").files({ cwd = dir }) end
 						end
-					end)
+					)
 				end,
 				desc = "Find files in directory",
 			},
@@ -102,7 +103,12 @@ return {
 			{ "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
 			{ "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
 			{ "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
-			{ "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+			{
+				"R",
+				mode = { "o", "x" },
+				function() require("flash").treesitter_search() end,
+				desc = "Treesitter Search",
+			},
 			{ "<C-s>", mode = "c", function() require("flash").toggle() end, desc = "Toggle Flash Search" },
 		},
 	},
